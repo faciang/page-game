@@ -1,0 +1,2004 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#87c9f4">
+<title>啪！書記官連續編頁祭｜單頁／攤開雙模式版</title>
+<style>
+:root{
+  --ink:#243447;
+  --paper:#fffdf6;
+  --sky:#9fdcff;
+  --desk:#c97945;
+  --desk-dark:#a85c34;
+  --pink:#ff8fa6;
+  --blue:#78c8ff;
+  --yellow:#ffd75a;
+  --green:#a9e5b5;
+  --red:#e85353;
+  --beat:.52s;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff2c9;color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:manipulation}
+button{font:inherit;color:inherit}
+.game{position:relative;width:100vw;height:100dvh;min-height:570px;overflow:hidden;background:linear-gradient(var(--sky) 0 39%,#fff0c5 39% 100%);isolation:isolate}
+.game:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 19%,rgba(255,255,255,.72) 0 2px,transparent 3px),radial-gradient(circle at 78% 15%,rgba(255,255,255,.7) 0 2px,transparent 3px);background-size:74px 74px,92px 92px;opacity:.48;z-index:-2}
+.cloud{position:absolute;height:36px;background:#fff;border-radius:999px;opacity:.92;filter:drop-shadow(0 5px 0 rgba(59,104,136,.08));animation:cloud 10s ease-in-out infinite alternate}
+.cloud:before,.cloud:after{content:"";position:absolute;bottom:0;background:#fff;border-radius:50%}
+.cloud.one{width:130px;left:4%;top:12%}.cloud.one:before{width:58px;height:58px;left:18px}.cloud.one:after{width:72px;height:72px;right:12px}
+.cloud.two{width:110px;right:4%;top:18%;animation-delay:-3s}.cloud.two:before{width:48px;height:48px;left:14px}.cloud.two:after{width:58px;height:58px;right:10px}
+@keyframes cloud{to{transform:translateX(18px)}}
+
+.hud{position:absolute;z-index:50;top:max(9px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(940px,95vw);display:grid;grid-template-columns:1.05fr 1fr 1fr 1fr;gap:7px}
+.metric{min-width:0;background:rgba(255,255,255,.94);border:3px solid rgba(255,255,255,.9);border-radius:17px;padding:5px 8px;text-align:center;box-shadow:0 6px 0 rgba(50,70,88,.12)}
+.metric small{display:block;font-size:11px;font-weight:900;opacity:.67;white-space:nowrap}
+.metric strong{display:block;font-size:clamp(20px,4.2vw,31px);line-height:1.06;font-variant-numeric:tabular-nums}
+.metric.danger{background:#fff0f0;color:#b42318;animation:dangerPulse .38s infinite alternate}
+@keyframes dangerPulse{to{transform:scale(1.045)}}
+
+.stage{position:absolute;inset:76px 0 116px;display:grid;place-items:center;z-index:2}
+.desk{position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(90deg,transparent 0 88px,rgba(255,255,255,.1) 88px 91px,transparent 91px 178px),linear-gradient(#d98b52,var(--desk));border-top:10px solid var(--desk-dark);box-shadow:inset 0 11px 0 rgba(255,255,255,.12)}
+.desk:after{content:"";position:absolute;left:0;right:0;bottom:10%;height:5px;background:rgba(113,54,25,.14)}
+
+.book-zone{position:relative;width:min(520px,78vw);height:min(590px,68vh);display:grid;place-items:center;perspective:1400px;z-index:8;overflow:visible}
+.folder-back{position:absolute;width:86%;height:84%;background:#8cac7f;border:4px solid #667f5e;border-radius:11px 11px 19px 19px;transform:translate(-8px,10px) rotate(-1.2deg);box-shadow:0 18px 32px rgba(45,36,26,.24)}
+.folder-back:before{content:"卷";position:absolute;left:17px;top:20px;padding:7px 11px;background:#f8edb6;border:2px solid #637a5c;border-radius:6px;font-family:"Noto Serif TC",serif;font-size:24px;font-weight:900}
+.sheet-stack{position:relative;width:79%;height:87%;transform-style:preserve-3d;--thickness:3px}
+.under-sheet{position:absolute;inset:0;border-radius:8px;background:var(--paper);border:2px solid #dfd5be;transform:translate(var(--thickness),var(--thickness));box-shadow:7px 7px 0 #f4ecd9,13px 13px 0 #e9dfc8,19px 19px 0 #ded2ba,0 15px 28px rgba(50,37,23,.2);transition:transform .2s ease}
+.sheet{position:absolute;inset:0;border-radius:8px;background:var(--paper);border:2px solid #dfd5be;box-shadow:0 15px 28px rgba(50,37,23,.25);overflow:hidden;transform-origin:left center;backface-visibility:hidden}
+.sheet.cover{background:#bed3ae;border-color:#78916e;color:#1f2b1c;font-family:"Noto Serif TC",serif}
+.turning-copy{z-index:20;pointer-events:none;will-change:transform,opacity;transform:translateZ(0);backface-visibility:hidden}
+.turning-copy.turn-left{animation:turnLeft .32s cubic-bezier(.30,.02,.12,1) forwards}
+@keyframes turnLeft{
+  0%{transform:translate3d(0,0,0) rotateY(0) rotateZ(0);opacity:1}
+  42%{transform:translate3d(-12%,0,0) rotateY(-94deg) rotateZ(-1deg);opacity:.98;box-shadow:20px 16px 24px rgba(50,37,23,.17)}
+  100%{transform:translate3d(-82%,0,0) rotateY(-178deg) rotateZ(-4deg);opacity:0;box-shadow:28px 20px 28px rgba(50,37,23,.05)}
+}
+
+.cover-frame{position:absolute;inset:15px 17px 18px;border:2px solid #657b5e;background:rgba(255,255,255,.09)}
+.cover-title{height:72px;border-bottom:2px solid #657b5e;display:grid;place-items:center;padding-left:.18em;font-size:clamp(21px,4vw,34px);font-weight:900;letter-spacing:.18em}
+.cover-row{display:grid;border-bottom:2px solid #657b5e;min-height:48px}
+.cover-row.two{grid-template-columns:1.1fr 1fr}.cover-row.three{grid-template-columns:1.15fr .75fr 1fr}.cover-row.names{grid-template-columns:1fr 1fr;min-height:116px;border-bottom:0}
+.cover-cell{padding:7px 9px;border-right:2px solid #657b5e;font-size:clamp(11px,2vw,15px);font-weight:700;line-height:1.35;overflow:hidden}
+.cover-cell:last-child{border-right:0}.cover-cell.center{display:grid;place-items:center;text-align:center;font-size:clamp(17px,3vw,27px);font-weight:900;letter-spacing:.08em}.cover-cell.big{font-size:clamp(18px,3.5vw,28px);font-weight:900;padding-top:12px}
+.cover-note{position:absolute;left:19px;bottom:-26px;font-size:11px;font-weight:800}
+
+.case-ribbon{position:absolute;left:22px;right:22px;top:17px;border-bottom:2px solid #555;padding-bottom:7px;text-align:center;font-family:"Noto Serif TC",serif;font-size:12px;font-weight:800;letter-spacing:.09em}
+.doc-title{margin:58px 28px 17px;text-align:center;font-family:"Noto Serif TC",serif;font-size:clamp(21px,4vw,31px);font-weight:900;letter-spacing:.16em}
+
+.side-indicator{position:absolute;right:18px;top:17px;z-index:3;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid #cfc4ad;font-size:10px;font-weight:900;letter-spacing:.04em;color:#655d50}
+.sheet.front-side{background:linear-gradient(90deg,rgba(218,205,180,.18),transparent 8%),#fffdf6;box-shadow:inset 8px 0 15px rgba(116,94,59,.055),0 15px 28px rgba(50,37,23,.25)}
+.sheet.back-side{background:linear-gradient(270deg,rgba(218,205,180,.20),transparent 9%),#fffdf7;box-shadow:inset -13px 0 19px rgba(116,94,59,.075),0 15px 28px rgba(50,37,23,.25)}
+.sheet.back-side .case-ribbon{opacity:.68;transform:scaleX(-1);filter:blur(.08px)}
+.binding-cues{position:absolute;z-index:5;top:21%;bottom:19%;width:17px;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.front-side .binding-cues{left:4px}.back-side .binding-cues{right:4px}
+.binding-cues i{display:block;width:10px;height:10px;border-radius:50%;background:#ded6c7;border:1px solid #a99d88;box-shadow:inset 2px 1px 2px rgba(60,45,25,.17)}
+.paper-side-mark{position:absolute;z-index:6;top:49%;width:27px;height:58px;display:grid;place-items:center;border:2px solid #817661;background:#f8efd9;color:#5e5547;font-size:15px;font-weight:1000;writing-mode:vertical-rl;letter-spacing:.18em}
+.front-side .paper-side-mark{left:0;border-left:0;border-radius:0 9px 9px 0}
+.back-side .paper-side-mark{right:0;border-right:0;border-radius:9px 0 0 9px;background:#e9f0f6;border-color:#728392;color:#4c5c68}
+.through-print{position:absolute;z-index:0;inset:78px 38px 62px;opacity:.055;transform:scaleX(-1) rotate(.3deg);filter:blur(.35px);pointer-events:none;overflow:hidden}
+.through-print .text-line{height:7px;margin:13px 0;background:#6d6a64}
+.side-indicator{font-size:11px!important;padding:5px 9px!important;box-shadow:0 3px 0 rgba(70,55,35,.10)}
+.front-side .side-indicator{background:#fff1bd;border-color:#d0aa38;color:#675313}
+.back-side .side-indicator{background:#dceef9;border-color:#76a6c4;color:#365d74}
+.sheet.blank-side{background:linear-gradient(90deg,rgba(225,216,194,.18),transparent 13%),#fffdf7}
+.blank-face{position:absolute;inset:64px 28px 54px;display:grid;place-items:center;text-align:center;color:#b8af9e;font-family:"Noto Serif TC",serif}
+.blank-face strong{display:block;font-size:clamp(28px,6vw,46px);letter-spacing:.28em;opacity:.34;margin-left:.28em}
+.blank-face small{display:block;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.08em;opacity:.72}
+.rank-label{font-size:12px;font-weight:900;letter-spacing:.16em;opacity:.62;margin-top:8px}
+.doc-meta{margin:0 31px 14px;padding:8px 9px;border:1px solid #aaa;font-size:12px;line-height:1.55}
+.doc-body{margin:0 31px 56px;font-family:"Noto Serif TC",serif;font-size:clamp(12px,2vw,15px);line-height:1.7}
+.text-line{height:8px;margin:10px 0;background:#d8d2c5;border-radius:5px}.text-line.w90{width:90%}.text-line.w78{width:78%}.text-line.w66{width:66%}.text-line.w48{width:48%}
+.fake-table{display:grid;grid-template-columns:1fr 1fr;border-left:1px solid #777;border-top:1px solid #777;margin:9px 0}.fake-table div{min-height:31px;padding:5px;border-right:1px solid #777;border-bottom:1px solid #777;font-size:12px}
+.signature{margin-top:28px;text-align:right;font-size:15px;font-weight:800;line-height:2}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.photo-box{height:85px;background:linear-gradient(145deg,#d9e0e3,#9aa9b0);border:4px solid #eee;box-shadow:0 0 0 1px #777;display:grid;place-items:center;font-family:sans-serif;font-size:28px;filter:saturate(.55)}
+.page-number{position:absolute;left:50%;bottom:17px;transform:translateX(-50%) rotate(var(--stamp-rot,0deg)) scale(.82);opacity:0;color:#111;font-family:"Times New Roman","Noto Serif TC",serif;font-size:29px;font-weight:900;line-height:1;letter-spacing:.06em;will-change:transform,opacity}
+.page-number.visible{transform:translateX(-50%) rotate(var(--stamp-rot,0deg)) scale(1);opacity:var(--stamp-opacity,1)}
+@keyframes numberStampFast{
+  0%{transform:translateX(-50%) scale(.78);opacity:.35}
+  58%{transform:translateX(-50%) scale(1.12);opacity:1}
+  100%{transform:translateX(-50%) scale(1);opacity:1}
+}
+.sheet.shake{animation:sheetShake .28s linear}
+@keyframes sheetShake{25%{transform:translateX(-8px) rotate(-.8deg)}50%{transform:translateX(8px) rotate(.8deg)}75%{transform:translateX(-4px)}}
+.sheet.event-photo-blood:after,
+.sheet.event-photo-adult:after{
+  content:"";position:absolute;inset:78px 42px 55px;border:9px solid #f3f3f3;
+  box-shadow:0 0 0 2px #555,0 12px 22px rgba(35,25,20,.22);
+  image-rendering:pixelated;z-index:8;
+}
+.sheet.event-photo-blood:after{
+  background:
+    repeating-conic-gradient(from 45deg,
+      #330b0d 0 12.5%,#8e1720 0 25%,#d24b4f 0 37.5%,#581114 0 50%,
+      #ef8884 0 62.5%,#76161c 0 75%,#221719 0 87.5%,#b72d35 0)
+    0 0/34px 34px;
+  filter:saturate(1.28) contrast(1.1);
+}
+.sheet.event-photo-adult:after{
+  background:
+    repeating-conic-gradient(from 20deg,
+      #f5d3ba 0 12.5%,#d49a7c 0 25%,#8a5648 0 37.5%,#efbd9f 0 50%,
+      #6d4540 0 62.5%,#f7dfca 0 75%,#bd816b 0 87.5%,#e8ae8f 0)
+    0 0/36px 36px;
+  filter:saturate(.92) contrast(1.02);
+}
+.sheet.event-photo-blood:before,
+.sheet.event-photo-adult:before{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:9;width:min(72%,310px);padding:10px 14px;border-radius:12px;
+  background:rgba(25,25,25,.78);color:#fff;text-align:center;
+  font-size:clamp(18px,4vw,28px);font-weight:1000;letter-spacing:.08em;
+  text-shadow:0 2px 0 #000;pointer-events:none;
+}
+.sheet.event-photo-blood:before{content:"⚠ 血腥證物照片\A（高度馬賽克）";white-space:pre}
+.sheet.event-photo-adult:before{content:"🔞 限制級附件\A（高度馬賽克）";white-space:pre}
+.sheet.event-torn:after{content:"";position:absolute;left:18%;right:-5px;top:47%;height:9px;background:repeating-linear-gradient(135deg,transparent 0 7px,#a99e89 7px 11px);transform:rotate(-8deg);box-shadow:0 2px 0 white}
+.sheet.event-stuck{box-shadow:9px 9px 0 #f7eed9,18px 18px 0 #e7dcc4,0 15px 28px rgba(50,37,23,.23)}
+.sheet.event-ink .page-number{opacity:.13!important;filter:blur(.7px)}
+
+.stamp-tool{position:absolute;z-index:35;right:5%;bottom:14%;width:82px;height:82px;pointer-events:none;transform:rotate(-7deg);filter:drop-shadow(0 8px 0 rgba(50,37,23,.16));opacity:.98}
+.stamp-tool .handle{position:absolute;left:27px;top:0;width:30px;height:45px;background:#e6ad63;border:4px solid #875c32;border-radius:15px 15px 7px 7px}
+.stamp-tool .base{position:absolute;left:6px;bottom:0;width:70px;height:35px;background:#d78249;border:4px solid #7e4d2e;border-radius:8px}
+.stamp-tool .wheel{position:absolute;z-index:2;left:18px;bottom:7px;width:46px;height:20px;display:grid;place-items:center;background:#2f2924;color:#f6e8c8;border:2px solid #765035;border-radius:4px;font:900 12px/1 monospace;letter-spacing:.08em;overflow:hidden}
+.stamp-tool .wheel.roll{animation:wheelRoll .13s ease}
+@keyframes wheelRoll{45%{transform:translateY(5px);filter:blur(1px);opacity:.45}100%{transform:translateY(0);filter:none;opacity:1}}
+.stamp-tool.hit{animation:toolHit .14s cubic-bezier(.18,.72,.25,1)}
+@keyframes toolHit{
+  0%{transform:translate(-8px,18px) rotate(-7deg) scale(.94)}
+  48%{transform:translate(-17px,36px) rotate(-7deg) scale(.91)}
+  100%{transform:translate(0,0) rotate(-7deg) scale(1)}
+}
+
+.side-mascot{position:absolute;z-index:12;bottom:16%;width:116px;text-align:center;animation:mascotBeat var(--beat) ease-in-out infinite alternate;transform-origin:bottom}
+.side-mascot.left{left:max(7px,2.2vw)}.side-mascot.right{right:max(7px,2.2vw);animation-delay:calc(var(--beat) / -2)}
+.mascot-face{font-size:76px;line-height:1;filter:drop-shadow(0 8px 0 rgba(62,52,42,.13))}
+.speech{margin-top:-2px;padding:5px 7px;background:#fff;border:3px solid var(--ink);border-radius:12px;font-size:12px;font-weight:1000;transform:rotate(-3deg);box-shadow:0 4px 0 rgba(35,52,71,.12)}
+.right .speech{transform:rotate(3deg)}
+@keyframes mascotBeat{to{transform:translateY(-13px) rotate(2.5deg)}}
+.side-mascot.cheer{animation:cheer .25s ease 2}
+@keyframes cheer{50%{transform:translateY(-28px) scale(1.12) rotate(-5deg)}}
+
+.dance-line{
+  position:absolute;z-index:10;left:0;right:0;bottom:3.2%;height:58px;
+  display:flex;align-items:flex-end;justify-content:space-around;
+  padding:0 3%;pointer-events:none;overflow:visible;
+  --crowd-beat:.72s;
+}
+.dancer{
+  width:7.2%;min-width:24px;text-align:center;
+  font-size:clamp(24px,4vw,43px);line-height:1;
+  opacity:0;transform:translateY(24px) scale(.15);
+  transform-origin:bottom;filter:drop-shadow(0 5px 0 rgba(70,50,30,.12));
+  transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.5,.4,1);
+  animation:none;
+}
+.dancer.visible{opacity:1;transform:translateY(0) scale(1)}
+.dancer.enter{animation:crowdEnter .52s cubic-bezier(.2,1.65,.35,1)}
+@keyframes crowdEnter{
+  0%{opacity:0;transform:translateY(35px) scale(.05) rotate(-20deg)}
+  68%{opacity:1;transform:translateY(-13px) scale(1.18) rotate(9deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+
+/* 隨遊戲進度切換舞步 */
+.dance-line.move-sway .dancer.visible{
+  animation:crowdSway var(--crowd-beat) ease-in-out infinite alternate;
+  animation-delay:calc(var(--i) * -.075s);
+}
+@keyframes crowdSway{
+  from{transform:translateY(0) rotate(-5deg)}
+  to{transform:translateY(-7px) rotate(6deg)}
+}
+.dance-line.move-hop .dancer.visible{
+  animation:crowdHop var(--crowd-beat) cubic-bezier(.35,.05,.25,1) infinite;
+  animation-delay:calc(var(--i) * -.085s);
+}
+@keyframes crowdHop{
+  0%,100%{transform:translateY(0) scaleX(1.05) scaleY(.94)}
+  42%{transform:translateY(-17px) scaleX(.94) scaleY(1.08) rotate(-4deg)}
+  58%{transform:translateY(-17px) scaleX(.94) scaleY(1.08) rotate(4deg)}
+}
+.dance-line.move-wave .dancer.visible{
+  animation:crowdWave calc(var(--crowd-beat) * 1.25) ease-in-out infinite;
+  animation-delay:calc(var(--i) * -.11s);
+}
+@keyframes crowdWave{
+  0%,100%{transform:translateY(0) rotate(-10deg)}
+  25%{transform:translateY(-8px) rotate(7deg)}
+  50%{transform:translateY(-21px) rotate(0) scale(1.08)}
+  75%{transform:translateY(-8px) rotate(-7deg)}
+}
+.dance-line.move-spin .dancer.visible{
+  animation:crowdSpin calc(var(--crowd-beat) * 1.4) ease-in-out infinite;
+  animation-delay:calc(var(--i) * -.09s);
+}
+@keyframes crowdSpin{
+  0%,100%{transform:translateY(0) rotate(0)}
+  35%{transform:translateY(-18px) rotate(-16deg) scale(1.08)}
+  65%{transform:translateY(-18px) rotate(376deg) scale(1.08)}
+}
+.dance-line.move-rush{--crowd-beat:.28s}
+.dance-line.move-rush .dancer.visible{
+  animation:crowdRush var(--crowd-beat) steps(2,end) infinite;
+  animation-delay:calc(var(--i) * -.035s);
+}
+@keyframes crowdRush{
+  0%{transform:translateY(0) rotate(-9deg) scaleX(1.08)}
+  100%{transform:translateY(-18px) rotate(9deg) scaleY(1.1)}
+}
+
+/* 每次蓋章、翻頁、失誤、突發事件都有不同群體反應 */
+.dance-line.beat-hit .dancer.visible{animation:crowdBeatHit .18s ease-out 1!important}
+@keyframes crowdBeatHit{
+  0%{transform:translateY(0) scale(1)}
+  45%{transform:translateY(-24px) scale(1.2) rotate(calc((var(--i) - 5) * 2deg))}
+  100%{transform:translateY(0) scale(1)}
+}
+.dance-line.flip-hit .dancer.visible{animation:crowdFlipHit .30s ease-out 1!important}
+@keyframes crowdFlipHit{
+  0%{transform:translateX(0) rotate(0)}
+  45%{transform:translateX(-13px) rotate(-11deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+.dance-line.mistake-react .dancer.visible{animation:crowdFall .65s ease 1!important}
+@keyframes crowdFall{
+  0%{transform:translateY(0) rotate(0)}
+  30%{transform:translateY(-8px) rotate(13deg)}
+  62%{transform:translateY(11px) rotate(88deg) scale(.92)}
+  100%{transform:translateY(0) rotate(0)}
+}
+.dance-line.event-react .dancer.visible{
+  animation:crowdStartle .22s steps(2,end) infinite!important;
+}
+@keyframes crowdStartle{
+  0%{transform:translateX(-4px) translateY(0) rotate(-6deg)}
+  100%{transform:translateX(4px) translateY(-8px) rotate(6deg)}
+}
+.dance-line.event-cheer .dancer.visible{animation:crowdEventCheer .55s ease 1!important}
+@keyframes crowdEventCheer{
+  0%{transform:translateY(0) rotate(0)}
+  45%{transform:translateY(-27px) rotate(180deg) scale(1.18)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+.game.party{--beat:.28s}.game.rush{--beat:.19s}.game.rush .stage{animation:rushPulse .38s infinite alternate}
+@keyframes rushPulse{to{filter:saturate(1.1) brightness(1.03)}}
+
+.controls{position:absolute;z-index:70;left:50%;bottom:max(11px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(770px,96vw);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action{border:0;min-height:91px;border-radius:25px;font-size:clamp(25px,5vw,39px);font-weight:1000;box-shadow:0 9px 0 rgba(36,52,71,.25),inset 0 5px 0 rgba(255,255,255,.45);transition:transform .035s,box-shadow .035s;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.action small{display:block;font-size:12px;opacity:.65;margin-top:2px}.action.flip{background:var(--blue)}.action.stamp{background:var(--pink)}
+.action:active,.action.pressed{transform:translateY(7px);box-shadow:0 2px 0 rgba(36,52,71,.25),inset 0 3px 0 rgba(255,255,255,.35)}
+.action.cover-disabled{filter:saturate(.45);opacity:.68}
+.action.cover-disabled:after{content:'卷皮免編';position:absolute;right:10px;top:8px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.82);font-size:10px;font-weight:1000}
+.action{position:relative}
+
+.event-card{position:absolute;z-index:90;left:50%;top:50%;transform:translate(-50%,-50%) scale(.82);width:min(430px,90vw);background:#fff;border:5px solid var(--yellow);border-radius:25px;padding:17px 18px 16px;text-align:center;box-shadow:0 16px 0 rgba(42,49,61,.22);opacity:0;pointer-events:none}
+.event-card.show{animation:eventPop .2s ease forwards;pointer-events:auto}@keyframes eventPop{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.event-card.warning{border-color:#ffbd59;box-shadow:0 16px 0 rgba(42,49,61,.22),0 0 0 8px rgba(255,189,89,.18)}
+.event-card.cooldown{border-color:var(--green)}
+.event-icon{font-size:67px;line-height:1}.event-title{font-size:26px;font-weight:1000;margin:5px 0 3px}.event-text{font-size:16px;line-height:1.45;font-weight:850}
+.event-status{margin:10px auto 2px;padding:7px 11px;width:max-content;max-width:100%;border-radius:999px;background:#fff2c8;color:#795b00;font-size:14px;font-weight:1000;letter-spacing:.03em}
+.event-card.warning .event-status{animation:warningPulse .42s ease-in-out infinite alternate}
+.event-card.cooldown .event-status{background:#e3f7e8;color:#27733a}
+@keyframes warningPulse{to{transform:scale(1.045);background:#ffe497}}
+.event-progress{height:18px;margin-top:12px;border:2px solid #d7d0bf;background:#eee9de;border-radius:999px;overflow:hidden}.event-progress i{display:block;height:100%;width:0;background:var(--green);transition:width .09s}
+.event-sequence{display:flex;justify-content:center;gap:7px;margin-top:12px}.seq-dot{width:34px;height:34px;border:3px solid #ccd0d6;background:#fff;border-radius:9px;display:grid;place-items:center;font-size:16px;font-weight:1000}.seq-dot.done{background:var(--green);border-color:#72b884}.seq-dot.current{outline:4px solid rgba(255,215,90,.55)}
+.hold-meter{width:76px;height:76px;margin:12px auto 0;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0deg,#eee 0deg);font-size:14px;font-weight:1000}.hidden{display:none!important}
+.action.event-locked{filter:grayscale(.45) saturate(.6);opacity:.66;transform:none!important;box-shadow:0 6px 0 rgba(36,52,71,.18),inset 0 4px 0 rgba(255,255,255,.35)}
+.action.event-required{outline:6px solid rgba(255,215,90,.72);animation:requiredPulse .42s ease-in-out infinite alternate}
+@keyframes requiredPulse{to{outline-width:9px;filter:brightness(1.06)}}
+
+.float-text{position:absolute;z-index:100;pointer-events:none;font-size:25px;font-weight:1000;text-shadow:0 3px 0 #fff;animation:floatUp .72s ease-out forwards}@keyframes floatUp{to{transform:translateY(-72px) scale(1.18);opacity:0}}
+.confetti{position:absolute;z-index:95;width:9px;height:15px;border-radius:3px;pointer-events:none;animation:confetti .75s ease-out forwards}@keyframes confetti{to{transform:translate(var(--dx),var(--dy)) rotate(480deg);opacity:0}}
+
+.overlay{position:absolute;z-index:200;inset:0;display:grid;place-items:center;padding:17px;background:rgba(35,50,65,.5);backdrop-filter:blur(6px)}
+.panel{width:min(620px,95vw);max-height:94dvh;overflow:auto;background:#fffdf4;border:6px solid white;border-radius:30px;padding:22px;text-align:center;box-shadow:0 20px 0 rgba(35,50,65,.23)}
+.logo{margin:2px 0 9px;color:#d94e69;font-size:clamp(31px,7vw,56px);line-height:1.03;font-weight:1000;text-shadow:0 4px 0 var(--yellow)}
+.subtitle{font-size:18px;font-weight:900;margin-bottom:10px}.instruction{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}.instruction div{padding:10px 7px;border-radius:16px;font-weight:900;font-size:14px}.instruction div:nth-child(1){background:#dff3ff}.instruction div:nth-child(2){background:#ffe2ea}.instruction div:nth-child(3){background:#e6f7df}
+.start-btn{border:0;border-radius:19px;background:var(--yellow);padding:14px 34px;font-size:24px;font-weight:1000;box-shadow:0 7px 0 #d1a52b}.start-btn:active{transform:translateY(5px);box-shadow:0 2px 0 #d1a52b}
+.note{font-size:13px;font-weight:750;opacity:.68;margin-top:11px}.rank{font-size:clamp(25px,5vw,34px);font-weight:1000;color:#d94e69;margin:10px 0}.results{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.result{padding:9px;background:#fff;border:3px solid #eee2c8;border-radius:14px}.result span{display:block;font-size:12px;font-weight:850;opacity:.7}.result b{display:block;font-size:28px}.record{padding:8px 12px;border-radius:13px;background:#fff3bf;font-weight:900;margin:8px auto 13px;width:max-content;max-width:100%}
+.top-actions{display:flex;justify-content:center;gap:8px;margin-top:8px}.mini-btn{border:2px solid #d9d2c2;background:white;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:900}
+
+
+
+/* ===== 簡潔開始畫面：只保留一般／攤開 ===== */
+#startOverlay .start-panel{
+  width:min(500px,92vw);
+  max-height:min(92dvh,690px);
+  overflow:visible;
+  padding:24px 22px 20px;
+}
+#startOverlay .start-logo{
+  margin:0 0 7px;
+  font-size:clamp(29px,7vw,46px);
+  line-height:1.08;
+  white-space:nowrap;
+}
+#startOverlay .subtitle{margin:0 0 13px;font-size:17px}
+.quick-rule{
+  display:inline-block;
+  margin:0 auto 16px;
+  padding:7px 12px;
+  border-radius:999px;
+  background:#eef7df;
+  border:2px solid #b7d695;
+  color:#50633f;
+  font-size:13px;
+  font-weight:900;
+}
+.start-layout-picker{margin:0 0 19px;gap:12px}
+.start-layout-picker .layout-option{
+  min-height:130px;
+  padding:15px 10px 13px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  border-width:4px;
+  border-radius:22px;
+  font-size:22px;
+}
+.start-layout-picker .layout-option .layout-icon{font-size:37px;line-height:1}
+.start-layout-picker .layout-option b{font-size:23px}
+.start-layout-picker .layout-option small{margin:2px 0 0;font-size:12px;opacity:.68}
+#startOverlay .start-btn{width:min(270px,78%);padding:13px 24px;font-size:23px}
+.compact-settings{margin-top:15px;gap:12px}
+.icon-setting{
+  width:43px;height:43px;padding:0;
+  display:grid;place-items:center;
+  border-radius:50%;font-size:20px;
+  opacity:.78;
+}
+.icon-setting.off{opacity:.42;filter:grayscale(1)}
+@media (max-width:430px){
+  #startOverlay .start-panel{padding:20px 16px 17px}
+  #startOverlay .start-logo{font-size:clamp(25px,7.3vw,34px)}
+  .quick-rule{font-size:11px;margin-bottom:13px}
+  .start-layout-picker{gap:8px;margin-bottom:16px}
+  .start-layout-picker .layout-option{min-height:112px;padding:12px 6px;font-size:19px}
+  .start-layout-picker .layout-option .layout-icon{font-size:31px}
+  .start-layout-picker .layout-option b{font-size:20px}
+  .start-layout-picker .layout-option small{font-size:10px}
+}
+@media (orientation:landscape) and (max-height:700px){
+  #startOverlay .start-panel{width:min(570px,82vw);padding:12px 18px 11px}
+  #startOverlay .start-logo{font-size:30px;margin-bottom:2px}
+  #startOverlay .subtitle{font-size:13px;margin-bottom:6px}
+  .quick-rule{margin-bottom:8px;padding:4px 9px;font-size:10px}
+  .start-layout-picker{margin-bottom:10px;gap:9px}
+  .start-layout-picker .layout-option{min-height:78px;padding:7px 8px;border-radius:16px}
+  .start-layout-picker .layout-option .layout-icon{font-size:25px}
+  .start-layout-picker .layout-option b{font-size:17px}
+  .start-layout-picker .layout-option small{font-size:9px}
+  #startOverlay .start-btn{padding:8px 22px;font-size:18px;box-shadow:0 5px 0 #d1a52b}
+  .compact-settings{margin-top:8px}
+  .icon-setting{width:32px;height:32px;font-size:15px}
+}
+
+.mode-chip{position:absolute;z-index:55;top:max(70px,calc(env(safe-area-inset-top) + 65px));right:max(8px,2vw);padding:6px 10px;border:3px solid #fff;border-radius:999px;background:rgba(36,52,71,.82);color:#fff;font-size:12px;font-weight:1000;box-shadow:0 4px 0 rgba(30,40,50,.15)}
+.mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.mode-option{border:3px solid #ddd1b7;background:#fff;border-radius:17px;padding:10px 8px;font-weight:1000;cursor:pointer;box-shadow:0 4px 0 #ded2b8}
+.mode-option small{display:block;margin-top:4px;font-size:11px;line-height:1.35;font-weight:750;opacity:.7}
+.mode-option.active{border-color:#e6ac2d;background:#fff1b9;transform:translateY(2px);box-shadow:0 2px 0 #c99d36}
+.settings-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.mode-summary{display:inline-block;margin:3px auto 4px;padding:5px 11px;border-radius:999px;background:#e8f3fb;border:2px solid #9ec6df;font-size:12px;font-weight:1000}
+.achievement-title{margin-top:12px;font-size:12px;font-weight:1000;letter-spacing:.14em;opacity:.65}
+.achievement-list{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0 12px}
+.achievement-badge{padding:7px 9px;border:2px solid #dfca81;border-radius:999px;background:#fff4bc;font-size:12px;font-weight:1000;box-shadow:0 3px 0 #e2d4a8}
+.achievement-badge.empty{border-color:#ddd;background:#f5f4ef;color:#8b867c;box-shadow:none}
+
+/* 統一造型的辦公文具小夥伴 */
+.office-buddy{position:relative;width:42px;height:40px;margin:auto;border:3px solid #4e5964;border-radius:11px 11px 9px 9px;background:var(--buddy,#ffe38a);box-shadow:inset 0 4px 0 rgba(255,255,255,.45),0 4px 0 rgba(60,45,30,.12)}
+.office-buddy:before{content:'•  •';position:absolute;left:0;right:0;top:16px;text-align:center;color:#34404a;font:1000 11px/1 sans-serif;letter-spacing:2px}
+.office-buddy:after{content:'';position:absolute;left:8px;right:8px;bottom:-8px;height:8px;border-left:4px solid #4e5964;border-right:4px solid #4e5964}
+.buddy-icon{position:absolute;left:50%;top:-14px;transform:translateX(-50%);min-width:26px;height:23px;display:grid;place-items:center;padding:0 4px;border:3px solid #4e5964;border-radius:8px;background:#fff;font:1000 15px/1 sans-serif;color:#4a5660}
+.buddy-mouth{position:absolute;left:50%;top:28px;width:8px;height:4px;transform:translateX(-50%);border-bottom:2px solid #34404a;border-radius:50%}
+.buddy-blue{--buddy:#9fdcff}.buddy-pink{--buddy:#ffadc0}.buddy-green{--buddy:#a9e5b5}.buddy-orange{--buddy:#ffc58a}.buddy-purple{--buddy:#c9b8ff}.buddy-cream{--buddy:#ffeaa5}
+@media(max-width:520px){.office-buddy{width:33px;height:33px;border-width:2px}.office-buddy:before{top:13px;font-size:9px}.office-buddy:after{left:7px;right:7px}.buddy-icon{top:-12px;min-width:22px;height:19px;border-width:2px;font-size:12px}.buddy-mouth{top:23px}}
+
+@media(max-width:720px){
+  .instruction{grid-template-columns:1fr}.instruction div{padding:8px}
+  .stage{inset:72px 0 111px}.book-zone{width:83vw;height:65vh}.side-mascot{width:76px;bottom:18%}.mascot-face{font-size:51px}.speech{display:none}.stamp-tool{width:65px;height:70px;right:0}.stamp-tool .handle{left:22px;width:25px}.stamp-tool .base{width:58px;left:4px}.action{min-height:83px}.cover-cell{padding:5px 6px}.cover-row{min-height:43px}.cover-title{height:60px}.cover-frame{inset:12px 13px 17px}.doc-body{margin-left:24px;margin-right:24px}.doc-meta{margin-left:24px;margin-right:24px}
+}
+@media(max-width:430px){
+  .hud{gap:4px;width:97vw}.metric{padding:4px 2px;border-radius:13px}.metric small{font-size:9px}.metric strong{font-size:20px}.stage{inset:67px 0 108px}.book-zone{width:88vw;height:63vh}.folder-back{width:91%}.sheet-stack{width:83%;height:87%}.doc-title{margin-top:52px;margin-bottom:12px}.case-ribbon{left:17px;right:17px}.dance-line{bottom:2.5%}.dancer{font-size:24px}.event-card{top:48%}.cover-title{font-size:19px}.cover-cell{font-size:9px}.cover-cell.center{font-size:15px}.cover-cell.big{font-size:17px}.cover-row.names{min-height:92px}
+}
+@media(max-height:640px) and (orientation:landscape){
+  .stage{inset:60px 0 88px}.book-zone{height:70vh;width:50vw}.controls{width:47vw;left:auto;right:2vw;transform:none;grid-template-columns:1fr;bottom:10px}.action{min-height:68px}.side-mascot,.dance-line{display:none}.hud{width:96vw}.panel{max-height:92vh}
+}
+
+
+/* ===== 單頁／攤開版面選擇 ===== */
+.layout-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.layout-option{border:3px solid #d8d4ca;background:#fff;border-radius:17px;padding:10px 8px;font-weight:1000;cursor:pointer;box-shadow:0 4px 0 #ded7c9}
+.layout-option small{display:block;margin-top:4px;font-size:11px;line-height:1.35;font-weight:750;opacity:.7}
+.layout-option.active{border-color:#579ccb;background:#dff3ff;transform:translateY(2px);box-shadow:0 2px 0 #90bdd8}
+.rotate-tip{display:none;position:absolute;z-index:62;top:max(102px,calc(env(safe-area-inset-top) + 96px));left:50%;transform:translateX(-50%);padding:7px 12px;border:3px solid #fff;border-radius:999px;background:rgba(36,52,71,.88);color:#fff;font-size:12px;font-weight:1000;box-shadow:0 5px 0 rgba(25,35,45,.16);white-space:nowrap}
+
+.spread-page,.book-spine{display:none}
+.game.spread-layout .book-zone{width:min(980px,94vw);height:min(600px,69vh)}
+.game.spread-layout .folder-back{width:94%;height:86%;transform:translate(0,10px) rotate(-.35deg)}
+.game.spread-layout .folder-back:before{left:2.5%;top:19px}
+.game.spread-layout .sheet-stack{width:92%;height:87%;--thickness:4px}
+.game.spread-layout .under-sheet{display:none}
+.game.spread-layout .sheet.cover{inset:0 auto 0 52%;width:48%;transform-origin:left center;border-radius:4px 10px 10px 4px}
+.game.spread-layout .spread-page{display:block;position:absolute;top:0;bottom:0;width:50%;background:var(--paper);border:2px solid #dfd5be;overflow:hidden;backface-visibility:hidden;transition:outline-color .12s,filter .12s,box-shadow .12s}
+.game.spread-layout .left-page{left:0;border-radius:10px 3px 3px 10px;box-shadow:inset -16px 0 22px rgba(87,67,42,.08),-8px 13px 25px rgba(50,37,23,.18)}
+.game.spread-layout .right-page{left:50%;border-radius:3px 10px 10px 3px;box-shadow:inset 16px 0 22px rgba(87,67,42,.07),8px 13px 25px rgba(50,37,23,.18);transform-origin:left center}
+.game.spread-layout .spread-page.hidden,.game.spread-layout .book-spine.hidden{display:none!important}
+.game.spread-layout .book-spine{display:block;position:absolute;z-index:14;left:50%;top:1.5%;bottom:1.5%;width:20px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,rgba(73,53,32,.19),rgba(255,255,255,.34) 42%,rgba(73,53,32,.20));border-radius:50%;filter:blur(.2px);box-shadow:0 0 10px rgba(60,42,23,.15)}
+.game.spread-layout .inside-cover{background:linear-gradient(90deg,#a9bf9c,#c5d7b8 75%);border-color:#718568;color:#52604d}
+.game.spread-layout .inside-cover:after{content:'卷皮內側';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-family:'Noto Serif TC',serif;font-size:clamp(18px,3vw,31px);font-weight:900;letter-spacing:.28em;opacity:.23;white-space:nowrap}
+.game.spread-layout .spread-page.active-target{z-index:8;outline:7px solid rgba(255,202,49,.88);outline-offset:-7px;filter:brightness(1.025);box-shadow:inset 0 0 0 5px rgba(255,236,144,.36),0 15px 29px rgba(50,37,23,.23)}
+.game.spread-layout .spread-page.completed-page:not(.active-target){filter:saturate(.82) brightness(.985)}
+.game.spread-layout .spread-page.completed-page:not(.active-target):after{content:'✓';position:absolute;z-index:12;right:8px;top:8px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#82ce91;color:white;font-size:16px;font-weight:1000;box-shadow:0 3px 0 #4e9e5e}
+.game.spread-layout .spread-turning{display:block!important;z-index:30!important;left:50%!important;width:50%!important;transform-origin:left center!important;pointer-events:none;will-change:transform,opacity;backface-visibility:hidden}
+.game.spread-layout .case-ribbon{left:15px;right:15px;font-size:clamp(8px,1.25vw,11px)}
+.game.spread-layout .doc-title{margin:53px 18px 12px;font-size:clamp(15px,2.2vw,24px);letter-spacing:.1em}
+.game.spread-layout .doc-meta{margin:0 20px 11px;padding:8px 9px;font-size:clamp(8px,1.25vw,11px)}
+.game.spread-layout .doc-body{margin:0 20px;font-size:clamp(8px,1.3vw,12px)}
+.game.spread-layout .text-line{height:6px;margin:8px 0}
+.game.spread-layout .side-indicator{right:12px;top:13px;font-size:8px;padding:3px 6px}
+.game.spread-layout .paper-side-mark{width:22px;height:48px;font-size:9px}
+.game.spread-layout .page-number{font-size:clamp(22px,2.7vw,29px);bottom:13px}
+.game.spread-layout .stamp-tool{right:3%;transition:right .16s ease,left .16s ease}
+.game.spread-layout .book-zone.target-left .stamp-tool{right:52%}
+.game.spread-layout .book-zone.target-right .stamp-tool{right:3%}
+.game.spread-layout .controls{width:min(820px,84vw)}
+.game.spread-layout .action.stamp.target-left{background:linear-gradient(90deg,#ffb3c4,#ff8fa6)}
+.game.spread-layout .action.stamp.target-right{background:linear-gradient(90deg,#ff8fa6,#ffb3c4)}
+
+@media (orientation:portrait){
+  .game.spread-layout .rotate-tip{display:block}
+  .game.spread-layout .stage{inset:88px 0 92px}
+  .game.spread-layout .book-zone{width:99vw;height:60vh;max-height:64vh}
+  .game.spread-layout .sheet-stack{width:98%;height:90%}
+  .game.spread-layout .folder-back{width:99%;height:89%}
+  .game.spread-layout .side-mascot{display:none}
+  .game.spread-layout .doc-title{margin-top:45px;font-size:clamp(11px,3.1vw,18px)}
+  .game.spread-layout .doc-meta,.game.spread-layout .doc-body{margin-left:10px;margin-right:10px;font-size:clamp(6px,2vw,9px)}
+  .game.spread-layout .case-ribbon{font-size:7px;left:8px;right:8px}
+  .game.spread-layout .binding-cues{display:none}
+  .game.spread-layout .controls{width:97vw}
+  .game.spread-layout .dance-line{bottom:9.2%;height:74px}
+  .game.spread-layout .dancer{width:6.6%;min-width:23px}
+}
+@media(max-height:640px) and (orientation:landscape){
+  .game.spread-layout .stage{inset:58px 0 92px}
+  .game.spread-layout .book-zone{height:69vh;width:min(900px,76vw)}
+  .game.spread-layout .controls{width:min(720px,72vw);left:50%;right:auto;transform:translateX(-50%);grid-template-columns:1fr 1fr;bottom:8px}
+  .game.spread-layout .action{min-height:65px}
+}
+
+
+
+/* ===== 手機橫向與攤開模式修正 ===== */
+.game{height:var(--app-height,100dvh)}
+@media (orientation:landscape) and (max-height:700px){
+  html,body{height:var(--app-height,100dvh);min-height:0}
+  .game{height:var(--app-height,100dvh);min-height:0}
+  .cloud,.side-mascot,.dance-line{display:none!important}
+
+  .hud{top:max(3px,env(safe-area-inset-top));width:min(760px,82vw);gap:4px}
+  .metric{padding:2px 5px;border-width:2px;border-radius:11px;box-shadow:0 3px 0 rgba(50,70,88,.12)}
+  .metric small{font-size:8px}
+  .metric strong{font-size:17px;line-height:1}
+  .mode-chip{top:max(4px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));padding:3px 7px;border-width:2px;font-size:9px;box-shadow:0 2px 0 rgba(30,40,50,.15)}
+  .rotate-tip{display:none!important}
+
+  .stage{inset:43px 0 68px}
+  .game.spread-layout .stage{inset:43px 0 68px}
+  .game.spread-layout .book-zone{
+    width:min(92vw,calc((var(--app-height,100dvh) - 116px) * 1.72));
+    height:auto;
+    max-height:calc(var(--app-height,100dvh) - 116px);
+    aspect-ratio:1.72/1;
+  }
+  .game.spread-layout .folder-back{width:96%;height:91%;transform:translate(0,5px) rotate(-.2deg)}
+  .game.spread-layout .folder-back:before{font-size:15px;left:2%;top:10px;padding:3px 6px}
+  .game.spread-layout .sheet-stack{width:94%;height:91%;--thickness:2px}
+  .game.spread-layout .book-spine{width:13px;top:1%;bottom:1%}
+  .game.spread-layout .spread-page.active-target{outline-width:4px;outline-offset:-4px;box-shadow:inset 0 0 0 3px rgba(255,236,144,.34),0 8px 15px rgba(50,37,23,.18)}
+
+  .game.spread-layout .case-ribbon{top:7px;left:8px;right:8px;padding:3px 5px;font-size:7px;border-radius:5px}
+  .game.spread-layout .doc-title{margin-top:29px;margin-bottom:5px;font-size:clamp(10px,3.2vh,15px);letter-spacing:.04em}
+  .game.spread-layout .doc-meta{margin:0 11px 5px;padding:4px 6px;font-size:clamp(6px,1.75vh,9px);line-height:1.25}
+  .game.spread-layout .doc-body{margin:0 11px;font-size:clamp(6px,1.7vh,9px);line-height:1.4}
+  .game.spread-layout .doc-body p{margin:3px 0}
+  .game.spread-layout .signature{margin-top:6px;font-size:clamp(7px,1.8vh,10px)}
+  .game.spread-layout .page-number{bottom:6px;font-size:18px}
+  .game.spread-layout .side-badge{top:7px;font-size:7px;padding:2px 5px}
+  .game.spread-layout .binding-cues{transform:scale(.7);transform-origin:center left}
+  .game.spread-layout .right-page .binding-cues{transform-origin:center right}
+
+  .stamp-tool{width:54px;height:58px;right:1.2%;bottom:15%;transform:rotate(-7deg) scale(.78);transform-origin:bottom right}
+  .stamp-tool .handle{left:18px;width:22px;height:31px;border-width:3px}
+  .stamp-tool .base{left:4px;width:47px;height:25px;border-width:3px}
+  .stamp-tool .wheel{left:11px;bottom:5px;width:34px;height:15px;font-size:9px}
+
+  .controls{bottom:max(4px,env(safe-area-inset-bottom));width:min(700px,88vw);gap:8px;grid-template-columns:1fr 1fr!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+  .action{min-height:53px;border-radius:15px;font-size:clamp(18px,4.7vh,24px);box-shadow:0 5px 0 rgba(36,52,71,.25),inset 0 3px 0 rgba(255,255,255,.4)}
+  .action small{font-size:8px;margin-top:0}
+  .action:active,.action.pressed{transform:translateY(4px);box-shadow:0 1px 0 rgba(36,52,71,.25)}
+
+  .event-card{top:49%;width:min(460px,70vw);max-height:calc(var(--app-height,100dvh) - 76px);overflow:auto;padding:9px 12px 10px;border-width:4px;border-radius:18px;box-shadow:0 8px 0 rgba(42,49,61,.22)}
+  .event-icon{font-size:40px}.event-title{font-size:18px;margin:2px 0}.event-text{font-size:11px;line-height:1.35}
+  .event-status{font-size:10px;margin-top:5px}.event-progress{height:12px;margin-top:6px}.event-sequence{gap:4px;margin-top:6px}.event-step{font-size:9px;padding:3px 5px}.hold-meter{width:58px;height:58px;margin-top:5px;font-size:10px}
+
+  .overlay{padding:4px;align-items:center}
+  .panel{width:min(900px,97vw);max-height:calc(var(--app-height,100dvh) - 8px);padding:7px 12px;border-width:4px;border-radius:18px;box-shadow:0 8px 0 rgba(35,50,65,.23)}
+  .logo{font-size:clamp(24px,7.5vh,37px);margin:0 0 2px;text-shadow:0 2px 0 var(--yellow)}
+  .subtitle{font-size:12px;margin-bottom:3px}
+  .instruction{grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0}
+  .instruction div{padding:4px 5px;border-radius:10px;font-size:9px}
+  .mode-picker,.layout-picker{gap:5px;margin:5px 0}
+  .mode-option,.layout-option{padding:4px 6px;border-width:2px;border-radius:11px;box-shadow:0 2px 0 #ded2b8;font-size:11px}
+  .mode-option small,.layout-option small{margin-top:1px;font-size:7px;line-height:1.2}
+  .start-btn{padding:7px 24px;border-radius:13px;font-size:16px;box-shadow:0 4px 0 #d1a52b}
+  .settings-row{margin-top:4px;gap:5px}
+  .mini-btn{padding:4px 7px;font-size:9px;border-width:2px}
+  .note{font-size:8px;margin-top:4px;line-height:1.25}
+  .results{grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
+  .result{padding:4px;border-width:2px}.result span{font-size:8px}.result b{font-size:18px}
+  .rank{font-size:22px;margin:4px 0}.rank-label,.achievement-title{margin-top:4px;font-size:9px}.achievement-list{gap:3px;margin:4px 0}.achievement-badge{font-size:8px;padding:3px 5px}
+}
+
+@media (orientation:landscape) and (max-height:420px){
+  .hud{width:78vw}.metric strong{font-size:15px}.stage,.game.spread-layout .stage{inset:39px 0 61px}
+  .game.spread-layout .book-zone{width:min(90vw,calc((var(--app-height,100dvh) - 104px) * 1.76));max-height:calc(var(--app-height,100dvh) - 104px);aspect-ratio:1.76/1}
+  .controls{bottom:3px}.action{min-height:47px;font-size:18px}
+  .game.spread-layout .doc-title{margin-top:25px;font-size:10px}.game.spread-layout .doc-meta{font-size:6px;margin-bottom:3px}.game.spread-layout .doc-body{font-size:6px;line-height:1.25}.game.spread-layout .doc-body p{margin:2px 0}
+}
+
+
+
+/* ===== 真正的手機橫向配置：卷宗與按鍵分欄，彼此不重疊 ===== */
+@media (orientation:landscape) and (max-height:700px){
+  /* 上方資訊只占左側遊戲區，右上保留模式標示 */
+  .hud{
+    left:max(7px,env(safe-area-inset-left));
+    right:auto;
+    transform:none;
+    width:calc(75vw - max(14px,env(safe-area-inset-left)));
+    max-width:none;
+  }
+  .mode-chip{
+    top:max(4px,env(safe-area-inset-top));
+    right:max(7px,env(safe-area-inset-right));
+  }
+
+  /* 左側完整保留給卷宗；底部不再預留按鈕高度 */
+  .stage,
+  .game.spread-layout .stage{
+    top:43px;
+    right:25vw;
+    bottom:3px;
+    left:0;
+    inset:43px 25vw 3px 0;
+    overflow:visible;
+  }
+
+  /* 一般模式依可視高度等比縮小，保證卷底完整露出 */
+  .book-zone{
+    height:calc(var(--app-height,100dvh) - 51px);
+    max-height:calc(var(--app-height,100dvh) - 51px);
+    width:min(52vw,calc((var(--app-height,100dvh) - 51px) * .88));
+    max-width:calc(75vw - 14px);
+  }
+
+  /* 攤開模式使用左側整個寬度，但仍以高度為上限 */
+  .game.spread-layout .book-zone{
+    height:calc(var(--app-height,100dvh) - 51px);
+    max-height:calc(var(--app-height,100dvh) - 51px);
+    width:min(73vw,calc((var(--app-height,100dvh) - 51px) * 1.72));
+    max-width:calc(75vw - 10px);
+    aspect-ratio:1.72/1;
+  }
+
+  /* 兩個操作鍵改放右側直排，完全不壓住卷宗 */
+  .controls,
+  .game.spread-layout .controls{
+    top:48px;
+    right:max(7px,env(safe-area-inset-right))!important;
+    bottom:max(7px,env(safe-area-inset-bottom));
+    left:auto!important;
+    transform:none!important;
+    width:calc(24vw - max(12px,env(safe-area-inset-right)));
+    max-width:310px;
+    display:grid;
+    grid-template-columns:1fr!important;
+    grid-template-rows:1fr 1fr;
+    gap:9px;
+  }
+  .action,
+  .game.spread-layout .action{
+    min-height:0;
+    height:100%;
+    padding:7px 5px;
+    border-radius:18px;
+    font-size:clamp(19px,5.2vh,29px);
+    line-height:1.05;
+  }
+  .action small{font-size:clamp(8px,1.8vh,11px);margin-top:4px}
+
+  /* 事件視窗置於左側卷宗區中央，不會被右側操作鍵蓋住 */
+  .event-card{
+    left:37.5vw;
+    top:51%;
+    width:min(450px,66vw);
+    max-height:calc(var(--app-height,100dvh) - 70px);
+  }
+}
+
+@media (orientation:landscape) and (max-height:430px){
+  .stage,.game.spread-layout .stage{top:38px;right:25vw;bottom:2px;inset:38px 25vw 2px 0}
+  .book-zone{
+    height:calc(var(--app-height,100dvh) - 43px);
+    max-height:calc(var(--app-height,100dvh) - 43px);
+    width:min(51vw,calc((var(--app-height,100dvh) - 43px) * .88));
+  }
+  .game.spread-layout .book-zone{
+    height:calc(var(--app-height,100dvh) - 43px);
+    max-height:calc(var(--app-height,100dvh) - 43px);
+    width:min(73vw,calc((var(--app-height,100dvh) - 43px) * 1.72));
+  }
+  .controls,.game.spread-layout .controls{top:42px;bottom:max(5px,env(safe-area-inset-bottom));gap:7px}
+  .action,.game.spread-layout .action{border-radius:14px;font-size:clamp(17px,5.2vh,23px)}
+  .metric strong{font-size:14px}.metric small{font-size:7px}
+}
+
+
+
+/* ===== 直向攤開模式：封面、第一頁、雙頁分三階段呈現 ===== */
+@media (orientation:portrait){
+  .game.spread-layout .rotate-tip{display:none!important}
+  .game.spread-layout .stage{
+    inset:82px 0 116px;
+    place-items:start center;
+    padding-top:14px;
+  }
+  .game.spread-layout .side-mascot{display:none}
+
+  /* 一般左右攤開：採接近兩張 A4 並排的比例，避免頁面過高過窄 */
+  .game.spread-layout:not(.spread-cover):not(.spread-first-page) .book-zone{
+    width:min(96vw,calc(48vh * 1.414));
+    height:auto;
+    aspect-ratio:1.414/1;
+  }
+  .game.spread-layout:not(.spread-cover):not(.spread-first-page) .folder-back{
+    width:98%;height:94%;transform:translate(0,7px) rotate(-.2deg)
+  }
+  .game.spread-layout:not(.spread-cover):not(.spread-first-page) .sheet-stack{
+    width:95%;height:93%
+  }
+
+  /* 尚未翻開：顯示一張完整置中的卷皮，不預先攤成左右兩半 */
+  .game.spread-layout.spread-cover .book-zone{
+    width:min(76vw,calc(57vh * .78),520px);
+    height:auto;
+    aspect-ratio:.78/1;
+  }
+  .game.spread-layout.spread-cover .folder-back{
+    width:88%;height:93%;transform:translate(0,8px) rotate(-.7deg)
+  }
+  .game.spread-layout.spread-cover .folder-back:before{
+    left:12px;top:15px;font-size:20px;padding:5px 8px
+  }
+  .game.spread-layout.spread-cover .sheet-stack{
+    width:83%;height:91%
+  }
+  .game.spread-layout.spread-cover .sheet.cover{
+    inset:0!important;
+    left:0!important;
+    width:100%!important;
+    border-radius:10px!important;
+    transform-origin:left center
+  }
+
+  /* 翻開卷皮後的第 1 頁：先單頁置中，下一次翻頁才攤成左右雙頁 */
+  .game.spread-layout.spread-first-page .book-zone{
+    width:min(76vw,calc(57vh * .78),520px);
+    height:auto;
+    aspect-ratio:.78/1;
+  }
+  .game.spread-layout.spread-first-page .folder-back{
+    width:88%;height:93%;transform:translate(0,8px) rotate(-.45deg)
+  }
+  .game.spread-layout.spread-first-page .folder-back:before{display:none}
+  .game.spread-layout.spread-first-page .sheet-stack{
+    width:83%;height:91%
+  }
+  .game.spread-layout.spread-first-page .left-page,
+  .game.spread-layout.spread-first-page .book-spine{
+    display:none!important
+  }
+  .game.spread-layout.spread-first-page .right-page{
+    display:block!important;
+    left:0!important;
+    width:100%!important;
+    border-radius:10px!important;
+    box-shadow:0 15px 28px rgba(50,37,23,.22),inset 12px 0 18px rgba(87,67,42,.06)
+  }
+  .game.spread-layout.spread-first-page .book-zone.target-right .stamp-tool{
+    right:2%!important
+  }
+
+  /* 封面與第一頁都是整張翻動，避免動畫瞬間縮成右半頁 */
+  .game.spread-layout .spread-turning.opening-cover-turn,
+  .game.spread-layout .spread-turning.first-solo-turn{
+    left:0!important;
+    width:100%!important;
+    transform-origin:left center!important;
+    border-radius:10px!important
+  }
+
+  .game.spread-layout .controls{width:97vw}
+  .game.spread-layout .doc-title{margin-top:45px;font-size:clamp(11px,3.1vw,18px)}
+  .game.spread-layout .doc-meta,
+  .game.spread-layout .doc-body{margin-left:10px;margin-right:10px;font-size:clamp(6px,2vw,9px)}
+  .game.spread-layout .case-ribbon{font-size:7px;left:8px;right:8px}
+  .game.spread-layout .binding-cues{display:none}
+}
+
+@media (orientation:portrait) and (max-width:430px){
+  .game.spread-layout .stage{inset:78px 0 108px;padding-top:8px}
+  .game.spread-layout.spread-cover .book-zone,
+  .game.spread-layout.spread-first-page .book-zone{
+    width:min(78vw,calc(55vh * .78));height:auto;aspect-ratio:.78/1
+  }
+  .game.spread-layout:not(.spread-cover):not(.spread-first-page) .book-zone{
+    width:min(98vw,calc(45vh * 1.414));height:auto;aspect-ratio:1.414/1
+  }
+}
+</style>
+</head>
+<body>
+<main class="game spread-layout" id="game">
+  <div class="cloud one"></div><div class="cloud two"></div>
+
+  <section class="hud" aria-label="遊戲資訊">
+    <div class="metric" id="timeMetric"><small>剩餘時間</small><strong id="timeText">60.0</strong></div>
+    <div class="metric"><small>正確編頁</small><strong id="scoreText">0</strong></div>
+    <div class="metric"><small>連擊</small><strong id="comboText">0</strong></div>
+    <div class="metric"><small>最高紀錄</small><strong id="bestText">0</strong></div>
+  </section>
+  <div class="mode-chip" id="modeChip">📄 一般</div>
+  <div class="rotate-tip" id="rotateTip">↻ 攤開模式建議將手機轉成橫向</div>
+
+  <section class="stage">
+    <div class="desk"></div>
+
+    <aside class="side-mascot left" id="leftMascot">
+      <div class="mascot-face">🦦</div><div class="speech" id="leftSpeech">先翻開卷皮！</div>
+    </aside>
+    <aside class="side-mascot right" id="rightMascot">
+      <div class="mascot-face">🦊</div><div class="speech" id="rightSpeech">正反面都要蓋！</div>
+    </aside>
+
+    <div class="book-zone" id="bookZone">
+      <div class="folder-back"></div>
+      <div class="sheet-stack" id="sheetStack">
+        <div class="under-sheet"></div>
+        <article class="sheet cover" id="sheet"></article>
+        <article class="sheet spread-page left-page hidden" id="leftSheet"></article>
+        <article class="sheet spread-page right-page hidden" id="rightSheet"></article>
+        <div class="book-spine hidden" id="bookSpine" aria-hidden="true"></div>
+      </div>
+      <div class="stamp-tool" id="stampTool" aria-hidden="true"><div class="handle"></div><div class="base"></div><div class="wheel" id="stampWheel">001</div></div>
+    </div>
+
+    <div class="dance-line move-sway" id="danceLine" aria-hidden="true">
+      <div class="dancer" style="--i:0"><div class="office-buddy buddy-blue"><span class="buddy-icon">∿</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:1"><div class="office-buddy buddy-green"><span class="buddy-icon">卷</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:2"><div class="office-buddy buddy-pink"><span class="buddy-icon">⌁</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:3"><div class="office-buddy buddy-cream"><span class="buddy-icon">六法</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:4"><div class="office-buddy buddy-orange"><span class="buddy-icon">☎</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:5"><div class="office-buddy buddy-purple"><span class="buddy-icon">釘</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:6"><div class="office-buddy buddy-green"><span class="buddy-icon">夾</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:7"><div class="office-buddy buddy-blue"><span class="buddy-icon">印</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:8"><div class="office-buddy buddy-pink"><span class="buddy-icon">✎</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:9"><div class="office-buddy buddy-orange"><span class="buddy-icon">檔</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:10"><div class="office-buddy buddy-cream"><span class="buddy-icon">章</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:11"><div class="office-buddy buddy-purple"><span class="buddy-icon">紙</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:12"><div class="office-buddy buddy-blue"><span class="buddy-icon">法</span><i class="buddy-mouth"></i></div></div>
+      <div class="dancer" style="--i:13"><div class="office-buddy buddy-green"><span class="buddy-icon">箱</span><i class="buddy-mouth"></i></div></div>
+    </div>
+  </section>
+
+  <aside class="event-card" id="eventCard" aria-live="assertive">
+    <div class="event-icon" id="eventIcon">☎️</div>
+    <div class="event-title" id="eventTitle">民眾來電</div>
+    <div class="event-text" id="eventText">依照提示處理突發狀況。</div>
+    <div class="event-status" id="eventStatus">先看清楚事件……</div>
+    <div class="event-progress" id="eventProgress"><i></i></div>
+    <div class="event-sequence hidden" id="eventSequence"></div>
+    <div class="hold-meter hidden" id="holdMeter">按住</div>
+  </aside>
+
+  <section class="controls">
+    <button class="action flip" id="flipBtn" aria-label="翻頁">📄 翻頁<small>A／←</small></button>
+    <button class="action stamp" id="stampBtn" aria-label="蓋連續頁碼章">🔖 蓋章<small>D／→／空白鍵</small></button>
+  </section>
+
+  <section class="overlay" id="startOverlay">
+    <div class="panel start-panel">
+      <div class="logo start-logo">啪！書記官連續編頁祭</div>
+      <div class="subtitle">60 秒能正確編完幾頁？</div>
+      <div class="quick-rule">翻開卷皮後開始計時・空白面也要蓋</div>
+
+      <div class="layout-picker start-layout-picker" role="group" aria-label="選擇玩法">
+        <button class="layout-option active" data-layout="spread">
+          <span class="layout-icon">📖</span>
+          <b>攤開</b>
+          <small>左頁 → 右頁 → 翻頁</small>
+        </button>
+        <button class="layout-option" data-layout="single">
+          <span class="layout-icon">📄</span>
+          <b>一般</b>
+          <small>蓋章 → 翻頁</small>
+        </button>
+      </div>
+
+      <button class="start-btn" id="startBtn">開始編卷</button>
+      <div class="settings-row compact-settings" aria-label="遊戲設定">
+        <button class="mini-btn icon-setting" id="soundBtn" aria-label="切換音效" title="切換音效">🔊</button>
+        <button class="mini-btn icon-setting" id="hapticBtn" aria-label="切換震動" title="切換震動">📳</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="overlay hidden" id="endOverlay">
+    <div class="panel">
+      <div class="logo" style="font-size:42px">本卷編頁終了！</div>
+      <div class="mode-summary" id="modeSummary">一般</div>
+      <div class="rank-label">本次稱號</div><div class="rank" id="rankText">穩健的新人書記官</div>
+      <div class="record" id="recordText">本次正確編頁 0 頁</div>
+      <div class="results">
+        <div class="result"><span>正確頁數</span><b id="finalScore">0</b></div>
+        <div class="result"><span>折合紙張</span><b id="finalSheets">0</b></div>
+        <div class="result"><span>空白面編頁</span><b id="finalBlank">0</b></div>
+        <div class="result"><span>最高連擊</span><b id="finalCombo">0</b></div>
+        <div class="result"><span>操作失誤</span><b id="finalMistakes">0</b></div>
+        <div class="result"><span>突發狀況</span><b id="finalEvents">0</b></div>
+      </div>
+      <div class="achievement-title">本局成就徽章</div>
+      <div class="achievement-list" id="achievementList"><span class="achievement-badge empty">尚未取得</span></div>
+      <p id="endComment">卷宗今天也平安無事。</p>
+      <button class="start-btn" id="restartBtn">再編一卷</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, root=document) => root.querySelector(s);
+  const game = $('#game');
+  const sheet = $('#sheet');
+  const leftSheet = $('#leftSheet');
+  const rightSheet = $('#rightSheet');
+  const bookSpine = $('#bookSpine');
+  const bookZone = $('#bookZone');
+  const sheetStack = $('#sheetStack');
+  const stampTool = $('#stampTool');
+  const stampWheel = $('#stampWheel');
+  const flipBtn = $('#flipBtn');
+  const stampBtn = $('#stampBtn');
+  const startOverlay = $('#startOverlay');
+  const endOverlay = $('#endOverlay');
+  const eventCard = $('#eventCard');
+  const eventIcon = $('#eventIcon');
+  const eventTitle = $('#eventTitle');
+  const eventText = $('#eventText');
+  const eventStatus = $('#eventStatus');
+  const eventBar = $('#eventProgress i');
+  const eventProgress = $('#eventProgress');
+  const eventSequence = $('#eventSequence');
+  const holdMeter = $('#holdMeter');
+  const leftSpeech = $('#leftSpeech');
+  const rightSpeech = $('#rightSpeech');
+  const leftMascot = $('#leftMascot');
+  const rightMascot = $('#rightMascot');
+  const danceLine = $('#danceLine');
+  const dancers = [...danceLine.querySelectorAll('.dancer')];
+  const timeText = $('#timeText');
+  const scoreText = $('#scoreText');
+  const comboText = $('#comboText');
+  const bestText = $('#bestText');
+  const timeMetric = $('#timeMetric');
+  const modeChip = $('#modeChip');
+  const modeSummary = $('#modeSummary');
+  const achievementList = $('#achievementList');
+  const modeButtons = [...document.querySelectorAll('.mode-option')];
+  const layoutButtons = [...document.querySelectorAll('.layout-option')];
+  const soundBtn = $('#soundBtn');
+  const hapticBtn = $('#hapticBtn');
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const defaultFlipHTML = flipBtn.innerHTML;
+  const defaultStampHTML = stampBtn.innerHTML;
+  function readBest(mode='normal',layout='single'){
+    try{
+      const key=`clerkPageFestivalBest_${mode}_${layout}`;
+      const current=localStorage.getItem(key);
+      if(current!==null)return Number(current)||0;
+      // 舊版單頁紀錄自動沿用。
+      if(layout==='single')return Number(localStorage.getItem(`clerkPageFestivalBest_${mode}`))||0;
+      return 0;
+    }catch(e){return 0;}
+  }
+  function saveBest(mode,layout,value){try{localStorage.setItem(`clerkPageFestivalBest_${mode}_${layout}`,String(value));}catch(e){}}
+  function readToggle(key,fallback=true){try{const v=localStorage.getItem(key);return v===null?fallback:v==='1';}catch(e){return fallback;}}
+  function saveToggle(key,value){try{localStorage.setItem(key,value?'1':'0');}catch(e){}}
+
+  const state = {
+    running:false, paused:false, timerStarted:false, elapsed:0, time:60, lastTs:0,
+    mode:'normal', layout:'spread', page:0, stamped:false, turning:false,
+    spreadStart:0, activeSide:'right', leftStamped:false, rightStamped:false,
+    score:0, blankStamped:0, combo:0, maxCombo:0,
+    mistakes:0, duplicateMistakes:0, missedMistakes:0, lastTenMistakes:0,
+    events:0, eventTime:0, activeEvent:null, eventPhase:null, nextEventAt:8, eventStartedAt:0,
+    eventWarningTimer:0, eventCooldownTimer:0, eventHoldDone:false,
+    stimulusDueAt:11, phoneDueAt:24, eventStep:0, holdStart:0, holdRAF:0, eventAutoTimer:0,
+    suppressStampClick:false, sound:readToggle('clerkPageFestivalSound',true),
+    haptics:readToggle('clerkPageFestivalHaptics',true), audio:null, lastTick:11, bgmTimer:0, bgmStep:0, bgmRunning:false,
+    recentEvents:[], seenStimuli:[], completedEvents:[], eventPlan:[], eventPlanIndex:0, stimulusSlot:0, phoneSlot:1, inputQueue:[], draining:false,
+    lastActionAt:-99, lastStampAt:-99, best:readBest('normal','spread')
+  };
+  bestText.textContent = state.best;
+  soundBtn.textContent=state.sound?'🔊':'🔇';
+  soundBtn.classList.toggle('off',!state.sound);
+  soundBtn.setAttribute('aria-pressed',String(state.sound));
+  hapticBtn.textContent=state.haptics?'📳':'📴';
+  hapticBtn.classList.toggle('off',!state.haptics);
+  hapticBtn.setAttribute('aria-pressed',String(state.haptics));
+
+  const documentLayouts = [
+    {title:'民事準備書狀', type:'text'},
+    {title:'言詞辯論筆錄', type:'record'},
+    {title:'借據影本', type:'receipt'},
+    {title:'送達證書', type:'table'},
+    {title:'原告陳報狀', type:'text'},
+    {title:'證物照片附件', type:'photos'},
+    {title:'被告答辯狀', type:'text'},
+    {title:'利息計算附表', type:'table'}
+  ];
+
+  const events = [
+    {id:'photo-blood', kind:'stimulus', icon:'😱', title:'突然翻到血腥證物照片！', text:'先看清楚提示，再按住「翻頁」0.8 秒遮住照片。處理完仍要替本面編頁。', mode:'hold', action:'flip', duration:800, sheetClass:'event-photo-blood'},
+    {id:'photo-adult', kind:'stimulus', icon:'🙈', title:'突然翻到限制級附件！', text:'先看清楚提示，再按住「翻頁」0.8 秒遮住附件。處理完仍要替本面編頁。', mode:'hold', action:'flip', duration:800, sheetClass:'event-photo-adult'},
+    {id:'phone', icon:'☎️', title:'民眾來電抱怨！', text:'依序「聽取 → 回應 → 聽取 → 回應」，把電話處理完。', mode:'sequence', sequence:['flip','stamp','flip','stamp'], flipLabel:'☎️ 聽取', stampLabel:'💬 回應'},
+    {id:'stuck', icon:'📑', title:'兩張紙黏在一起！', text:'先按住「翻頁」0.65 秒把紙分開，再按一次「蓋章」壓平。', mode:'holdThen', action:'flip', duration:650, after:'stamp', sheetClass:'event-stuck'},
+    {id:'ink', icon:'🫙', title:'頁碼章沒墨水！', text:'依序操作：翻頁 → 蓋章 → 翻頁 → 蓋章。', mode:'sequence', sequence:['flip','stamp','flip','stamp'], sheetClass:'event-ink'},
+    {id:'gear', icon:'⚙️', title:'編碼器齒輪卡死了！', text:'拿工具把齒輪尻回正確頁碼：左敲 → 右敲 → 左敲 → 右敲 → 右敲。', mode:'sequence', sequence:['flip','stamp','flip','stamp','stamp'], flipLabel:'🔧 左敲', stampLabel:'🔨 右敲'},
+    {id:'fatigue', icon:'🫠', title:'手沒力了！', text:'先把手放鬆休息 1.5 秒，恢復力氣後再繼續。', mode:'rest', duration:1500},
+    {id:'clip', icon:'🖇️', title:'迴紋針卡住紙張！', text:'依序操作：蓋章 → 翻頁 → 蓋章 → 翻頁，把迴紋針取下。', mode:'sequence', sequence:['stamp','flip','stamp','flip']},
+    {id:'scatter', icon:'🌪️', title:'附件突然散滿桌！', text:'依序操作：蓋章 → 翻頁 → 翻頁 → 蓋章，把附件重新排好。', mode:'sequence', sequence:['stamp','flip','flip','stamp']}
+  ];
+
+  function audioCtx(){
+    if(!state.sound) return null;
+    try{ state.audio ||= new AudioCtx(); if(state.audio.state === 'suspended') state.audio.resume(); return state.audio; }catch(e){ return null; }
+  }
+  function tone(freq=520,dur=.055,type='sine',vol=.035,delay=0){
+    const ctx=audioCtx(); if(!ctx) return;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,ctx.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+delay+dur);
+    o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+dur);
+  }
+  function vibrate(pattern){
+    if(!state.haptics||!navigator.vibrate)return;
+    try{navigator.vibrate(pattern);}catch(e){}
+  }
+  function stampSound(){
+    const variants=[
+      [132,515,'square'],[145,560,'square'],[118,475,'triangle']
+    ];
+    const [low,high,type]=variants[Math.floor(Math.random()*variants.length)];
+    tone(low,.052,type,.048);tone(high,.055,'triangle',.024,.012);
+  }
+  function flipSound(){ tone(320,.045,'triangle',.025); tone(240,.045,'triangle',.018,.035); }
+  function goodSound(){ tone(760,.06,'sine',.03); tone(980,.07,'sine',.025,.055); }
+  function errorSound(){ tone(150,.15,'sawtooth',.04); }
+  function alertSound(){ tone(260,.12,'square',.035); tone(360,.12,'square',.025,.12); }
+
+  /* 程式合成背景音樂：《啪！啪！編卷祭》 */
+  const BGM_MELODY=[
+    659,784,880,784,659,587,659,784,
+    698,880,988,880,784,698,659,587
+  ];
+  const BGM_BASS=[165,165,196,196,147,147,175,175];
+
+  function bgmNote(freq,dur=.16,type='triangle',vol=.012,delay=0){
+    if(!state.sound||!state.bgmRunning)return;
+    const ctx=audioCtx(); if(!ctx)return;
+    const start=ctx.currentTime+delay;
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq,start);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),start+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start+dur+.02);
+  }
+
+  function bgmClick(strong=false){
+    if(!state.sound||!state.bgmRunning)return;
+    const ctx=audioCtx(); if(!ctx)return;
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    const now=ctx.currentTime;
+    osc.type='square';
+    osc.frequency.setValueAtTime(strong?105:185,now);
+    osc.frequency.exponentialRampToValueAtTime(strong?58:110,now+.045);
+    gain.gain.setValueAtTime(strong?.014:.007,now);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.055);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now+.06);
+  }
+
+  function bgmBeat(){
+    if(!state.bgmRunning||!state.running||!state.timerStarted||!state.sound){
+      stopBgm();
+      return;
+    }
+
+    const step=state.bgmStep%16;
+    const remaining=state.time;
+    const duck=state.activeEvent?.id==='phone'?.28:state.activeEvent?.mode==='rest'?.38:state.activeEvent?.kind==='stimulus'?.48:state.activeEvent?.id==='gear'?.58:state.activeEvent?.id? .62:1;
+    const melodyVol=.0105*duck;
+    const bassVol=.0065*duck;
+
+    // 木琴感主旋律：前段留白，中後段逐漸變熱鬧。
+    const playMelody=remaining<=40 || step%2===0;
+    if(playMelody){
+      const octave=remaining<=10 && step%4===2 ? 2 : 1;
+      bgmNote(BGM_MELODY[step]*octave,.13,'triangle',melodyVol);
+      if(remaining<=20 && step%4===0)bgmNote(BGM_MELODY[step]/2,.17,'sine',melodyVol*.45,.012);
+    }
+
+    // 輕微低音。
+    if(step%2===0)bgmNote(BGM_BASS[Math.floor(step/2)],.18,'sine',bassVol);
+
+    // 小太鼓／木魚節拍。
+    if(step%4===0)bgmClick(true);
+    else if(remaining<=40 && step%2===0)bgmClick(false);
+
+    // 後半段加入鈴鐺與拍手感。
+    if(remaining<=30 && step%4===3)bgmNote(1175,.07,'sine',.0055*duck);
+    if(remaining<=15 && step%2===1)bgmNote(step%4===1?988:1319,.055,'square',.0042*duck);
+
+    state.bgmStep=(state.bgmStep+1)%16;
+    const bpm=remaining<=10?144:remaining<=30?138:132;
+    const eighth=60000/bpm/2;
+    state.bgmTimer=setTimeout(bgmBeat,eighth);
+  }
+
+  function startBgm(){
+    if(!state.sound||!state.running||!state.timerStarted)return;
+    stopBgm();
+    state.bgmRunning=true;
+    state.bgmStep=0;
+    bgmBeat();
+  }
+
+  function stopBgm(){
+    if(state.bgmTimer)clearTimeout(state.bgmTimer);
+    state.bgmTimer=0;
+    state.bgmRunning=false;
+  }
+
+  const EVENT_SHEET_CLASSES=['event-photo-blood','event-photo-adult','event-stuck','event-ink'];
+  function isSpreadLayout(){return state.layout==='spread';}
+  function spreadPages(){
+    if(state.spreadStart<=0)return {left:null,right:null};
+    if(state.spreadStart===1)return {left:null,right:1};
+    return {left:state.spreadStart,right:state.spreadStart+1};
+  }
+  function activeSheet(){
+    if(state.page===0)return sheet;
+    if(!isSpreadLayout())return sheet;
+    return state.activeSide==='left'?leftSheet:rightSheet;
+  }
+  function currentStamped(){
+    if(!isSpreadLayout())return state.stamped;
+    return state.activeSide==='left'?state.leftStamped:state.rightStamped;
+  }
+  function setCurrentStamped(value){
+    if(!isSpreadLayout()){state.stamped=value;return;}
+    if(state.activeSide==='left')state.leftStamped=value;else state.rightStamped=value;
+  }
+  function clearSheetEventClasses(){
+    [sheet,leftSheet,rightSheet].forEach(el=>el.classList.remove(...EVENT_SHEET_CLASSES));
+  }
+  function normalFlipHTML(){return isSpreadLayout()?'📖 翻頁<small>A／←</small>':defaultFlipHTML;}
+  function normalStampHTML(){
+    if(!isSpreadLayout())return defaultStampHTML;
+    if(state.page===0)return '🔖 蓋章<small>卷皮免編</small>';
+    const pages=spreadPages();
+    if(pages.left&&state.leftStamped&&state.rightStamped)return '✅ 左右已蓋<small>請按翻頁</small>';
+    return state.activeSide==='left'?'🔖 蓋左頁<small>D／→／空白鍵</small>':'🔖 蓋右頁<small>D／→／空白鍵</small>';
+  }
+  function updateNormalControlLabels(){
+    if(state.activeEvent)return;
+    flipBtn.innerHTML=normalFlipHTML();
+    stampBtn.innerHTML=normalStampHTML();
+    stampBtn.classList.toggle('target-left',isSpreadLayout()&&state.activeSide==='left'&&state.page>0);
+    stampBtn.classList.toggle('target-right',isSpreadLayout()&&state.activeSide==='right'&&state.page>0);
+  }
+  function updateSpreadTargets(updateWheel=true){
+    if(!isSpreadLayout()||state.page===0){
+      bookZone.classList.remove('target-left','target-right');
+      leftSheet.classList.remove('active-target','completed-page');
+      rightSheet.classList.remove('active-target','completed-page');
+      updateNormalControlLabels();
+      return;
+    }
+    const pages=spreadPages();
+    leftSheet.classList.toggle('active-target',Boolean(pages.left)&&state.activeSide==='left');
+    rightSheet.classList.toggle('active-target',state.activeSide==='right');
+    leftSheet.classList.toggle('completed-page',Boolean(pages.left)&&state.leftStamped);
+    rightSheet.classList.toggle('completed-page',state.rightStamped);
+    bookZone.classList.toggle('target-left',state.activeSide==='left');
+    bookZone.classList.toggle('target-right',state.activeSide==='right');
+    if(updateWheel)stampWheel.textContent=String(Math.max(1,state.page)).padStart(3,'0');
+    updateNormalControlLabels();
+  }
+  function insideCoverHTML(){return '<div class="inside-cover-label">法院卷宗</div>';}
+
+  function coverHTML(){
+    return `
+      <div class="cover-frame">
+        <div class="cover-title">甲地方法院民事卷</div>
+        <div class="cover-row two"><div class="cover-cell">卷號：112 年度訴字第 1250 號</div><div class="cover-cell center">案由<br>清償借款</div></div>
+        <div class="cover-row three"><div class="cover-cell">收案日期<br>112 年 6 月 5 日</div><div class="cover-cell">承辦股別<br>民一庭</div><div class="cover-cell center">訴訟標的金額</div></div>
+        <div class="cover-row two"><div class="cover-cell">終結日期<br>112 年 12 月 18 日</div><div class="cover-cell center">新台幣<br>3,000,000 元</div></div>
+        <div class="cover-row two"><div class="cover-cell">卷內總頁數：待編</div><div class="cover-cell">事件種類：民事第一審</div></div>
+        <div class="cover-row two"><div class="cover-cell">歸檔字號：　字第　號</div><div class="cover-cell">保存期限：　年　月　日</div></div>
+        <div class="cover-row two"><div class="cover-cell">原告代理人：陳律師</div><div class="cover-cell">被告代理人：林律師</div></div>
+        <div class="cover-row names"><div class="cover-cell big">原告　江立川</div><div class="cover-cell big">被告　邱曉美</div></div>
+      </div><div class="cover-note">本件卷宗尚待編頁</div>`;
+  }
+
+  function lineSet(){
+    return `<div class="text-line"></div><div class="text-line w90"></div><div class="text-line w78"></div><div class="text-line"></div><div class="text-line w66"></div>`;
+  }
+
+  function pageInfo(page){
+    const sheetNo=Math.ceil(page/2);
+    const isFront=page%2===1;
+    const layout=documentLayouts[(sheetNo-1)%documentLayouts.length];
+    const blankBack=!isFront&&[1,3,4].includes(sheetNo%5);
+    return {sheetNo,isFront,isBack:!isFront,layout,blankBack};
+  }
+  function isBlankBackPage(page){return page>0&&pageInfo(page).blankBack;}
+  function sideText(page){
+    const info=pageInfo(page);
+    return `第 ${info.sheetNo} 張・${info.isFront?'正面':'背面'}${info.blankBack?'・空白':''}`;
+  }
+
+  function bodyFor(layout,page){
+    if(layout.type==='record') return `<div class="doc-meta">時間：112 年 11 月 20 日上午 10 時<br>地點：本院第 3 法庭　法官、書記官及兩造到庭</div><div class="doc-body">法官問：兩造對於借款交付之事實有無爭執？${lineSet()}<div class="signature">法官　○○○<br>書記官　○○○</div></div>`;
+    if(layout.type==='receipt') return `<div class="doc-meta">證物編號：原證 1　提出人：原告</div><div class="doc-body"><div class="fake-table"><div>借款人</div><div>邱曉美</div><div>借款金額</div><div>新台幣 3,000,000 元</div><div>借款日期</div><div>112 年 3 月 12 日</div><div>清償期限</div><div>112 年 5 月 31 日</div></div><div class="signature">借款人簽名：邱曉美</div></div>`;
+    if(layout.type==='table') return `<div class="doc-meta">本院 112 年度訴字第 1250 號</div><div class="doc-body"><div class="fake-table"><div>送達人</div><div>法院送達員</div><div>應受送達人</div><div>${page%2?'江立川':'邱曉美'}</div><div>送達日期</div><div>112 年 10 月 ${10+page%17} 日</div><div>送達結果</div><div>已合法送達</div><div>備註</div><div>無</div></div>${lineSet()}</div>`;
+    if(layout.type==='photos') return `<div class="doc-meta">證物編號：原證 ${1+(page%4)}　一般現場照片</div><div class="doc-body"><div class="photo-grid"><div class="photo-box">🏠</div><div class="photo-box">📄</div><div class="photo-box">✉️</div><div class="photo-box">🖊️</div></div><div class="signature">拍攝日期：112 年 5 月 20 日</div></div>`;
+    return `<div class="doc-meta">案號：112 年度訴字第 1250 號<br>為清償借款事件，依法提出本書狀。</div><div class="doc-body">一、${page%2?'原告主張借款已屆清償期，被告迄未清償。':'被告對於原告主張之金額及利息計算仍有爭執。'}${lineSet()}<br>二、其餘理由及證據，詳如附件所示。${lineSet()}<div class="signature">具狀人　${page%2?'江立川':'邱曉美'}<br>中華民國 112 年 11 月 ${10+page%18} 日</div></div>`;
+  }
+  function pageHTML(page,stamped=state.stamped,suffix=''){
+    const info=pageInfo(page);
+    const side=`<div class="side-indicator">${sideText(page)}</div>`;
+    const binding=`<div class="binding-cues"><i></i><i></i><i></i><i></i></div><div class="paper-side-mark">${info.isFront?'正面':'背面'}</div>`;
+    const ghost=info.isBack&&!info.blankBack?`<div class="through-print">${lineSet()}${lineSet()}</div>`:'';
+    const number=`<div class="page-number${stamped?' visible':''}" id="pageNumber${suffix}">${page}</div>`;
+    if(info.blankBack){
+      return `${binding}${side}<div class="case-ribbon">甲地方法院民事卷　112 年度訴字第 1250 號</div><div class="blank-face"><div><strong>空白面</strong><small>實務上空白背面仍須編頁</small></div></div>${number}`;
+    }
+    const title=info.isFront?info.layout.title:`${info.layout.title}（續）`;
+    return `${binding}${ghost}${side}<div class="case-ribbon">甲地方法院民事卷　112 年度訴字第 1250 號</div><div class="doc-title">${title}</div>${bodyFor(info.layout,page)}${number}`;
+  }
+  function setSpreadPage(el,page,stamped,side){
+    const info=pageInfo(page);
+    el.className=`sheet spread-page ${side}-page inner ${info.isFront?'front-side':'back-side'}${info.blankBack?' blank-side':''}`;
+    el.innerHTML=pageHTML(page,stamped,side==='left'?'Left':'Right');
+  }
+  function renderSpread(preserveLeft=false){
+    game.classList.toggle('spread-cover',state.page===0);
+    game.classList.toggle('spread-first-page',state.page===1&&state.spreadStart===1);
+    sheetStack.style.setProperty('--thickness',`${Math.min(12,3+Math.floor(Math.max(0,state.spreadStart)/8))}px`);
+    stampBtn.classList.toggle('cover-disabled',state.page===0);
+    stampBtn.setAttribute('aria-label',state.page===0?'卷皮不用蓋章':'蓋目前指定頁的連續頁碼章');
+    if(state.page===0){
+      sheet.className='sheet cover';sheet.innerHTML=coverHTML();sheet.classList.remove('hidden');
+      leftSheet.className='sheet spread-page left-page hidden';leftSheet.innerHTML='';
+      rightSheet.className='sheet spread-page right-page hidden';rightSheet.innerHTML='';
+      bookSpine.classList.add('hidden');
+      stampWheel.textContent='001';updateSpreadTargets();return;
+    }
+    sheet.classList.add('hidden');bookSpine.classList.remove('hidden');
+    const pages=spreadPages();
+    if(!preserveLeft){
+      if(pages.left)setSpreadPage(leftSheet,pages.left,state.leftStamped,'left');
+      else{leftSheet.className='sheet spread-page left-page inside-cover';leftSheet.innerHTML=insideCoverHTML();}
+    }
+    setSpreadPage(rightSheet,pages.right,state.rightStamped,'right');
+    updateSpreadTargets();
+  }
+  function renderSingle(){
+    game.classList.remove('spread-cover','spread-first-page');
+    const thickness=Math.min(12,3+Math.floor(Math.max(0,state.page)/8));
+    sheetStack.style.setProperty('--thickness',`${thickness}px`);
+    leftSheet.className='sheet spread-page left-page hidden';rightSheet.className='sheet spread-page right-page hidden';bookSpine.classList.add('hidden');
+    sheet.classList.remove('hidden');
+    stampBtn.classList.toggle('cover-disabled',state.page===0);
+    stampBtn.setAttribute('aria-label',state.page===0?'卷皮不用蓋章':'蓋連續頁碼章');
+    stampWheel.textContent=String(Math.max(1,state.page)).padStart(3,'0');
+    if(state.page===0){sheet.className='sheet cover';sheet.innerHTML=coverHTML();updateNormalControlLabels();return;}
+    const info=pageInfo(state.page);
+    sheet.className=`sheet inner ${info.isFront?'front-side':'back-side'}${info.blankBack?' blank-side':''}`;
+    sheet.innerHTML=pageHTML(state.page,state.stamped,'');updateNormalControlLabels();
+  }
+  function renderSheet(){
+    game.classList.toggle('spread-layout',isSpreadLayout());
+    if(isSpreadLayout())renderSpread();else renderSingle();
+  }
+
+  function crowdTargetCount(){
+    if(!state.running)return 3;
+    if(state.time<=10)return 14;
+    if(state.score>=55||state.combo>=35)return 14;
+    if(state.score>=35||state.combo>=22)return 11;
+    if(state.score>=18||state.combo>=12)return 8;
+    if(state.score>=6||state.combo>=5)return 5;
+    return 3;
+  }
+  function crowdMoveMode(){
+    if(state.time<=10&&state.running)return 'rush';
+    if(state.combo>=30)return 'spin';
+    if(state.elapsed>=38||state.combo>=20)return 'wave';
+    if(state.elapsed>=18||state.combo>=8)return 'hop';
+    return 'sway';
+  }
+  function updateCrowd(force=false){
+    const count=crowdTargetCount();
+    const mode=crowdMoveMode();
+    const oldCount=Number(danceLine.dataset.count||0);
+    const oldMode=danceLine.dataset.mode||'';
+
+    if(force||count!==oldCount){
+      dancers.forEach((d,i)=>{
+        const shouldShow=i<count;
+        const wasVisible=d.classList.contains('visible');
+        d.classList.toggle('visible',shouldShow);
+        if(shouldShow&&!wasVisible){
+          d.classList.remove('enter');
+          void d.offsetWidth;
+          d.classList.add('enter');
+          setTimeout(()=>d.classList.remove('enter'),560);
+        }
+      });
+      danceLine.dataset.count=String(count);
+    }
+
+    if(force||mode!==oldMode){
+      danceLine.classList.remove('move-sway','move-hop','move-wave','move-spin','move-rush');
+      danceLine.classList.add(`move-${mode}`);
+      danceLine.dataset.mode=mode;
+    }
+
+    danceLine.classList.toggle('event-react',Boolean(state.activeEvent));
+  }
+  function crowdReaction(name,duration=420){
+    danceLine.classList.remove(name);
+    void danceLine.offsetWidth;
+    danceLine.classList.add(name);
+    setTimeout(()=>danceLine.classList.remove(name),duration);
+  }
+
+  function updateHUD(){
+    timeText.textContent=Math.max(0,state.time).toFixed(1);
+    scoreText.textContent=state.score;
+    comboText.textContent=state.combo;
+    bestText.textContent=state.best;
+    modeChip.textContent=isSpreadLayout()?'📖 攤開':'📄 一般';
+    timeMetric.classList.toggle('danger',state.running&&state.timerStarted&&state.time<=10);
+    game.classList.toggle('party',state.timerStarted&&state.combo>=20&&state.time>10);
+    game.classList.toggle('rush',state.running&&state.timerStarted&&state.time<=10);
+    updateCrowd();
+  }
+  function pressVisual(btn){ btn.classList.add('pressed'); setTimeout(()=>btn.classList.remove('pressed'),55); }
+  function cheer(){
+    leftMascot.classList.remove('cheer'); rightMascot.classList.remove('cheer'); void leftMascot.offsetWidth;
+    leftMascot.classList.add('cheer'); rightMascot.classList.add('cheer');
+    setTimeout(()=>{leftMascot.classList.remove('cheer');rightMascot.classList.remove('cheer');},520);
+  }
+  function floatText(text,good=true){
+    const el=document.createElement('div'); el.className='float-text'; el.textContent=text; el.style.color=good?'#d83e62':'#b42318';
+    el.style.left=(45+Math.random()*12)+'%'; el.style.top=(38+Math.random()*12)+'%'; game.appendChild(el); setTimeout(()=>el.remove(),760);
+  }
+  function confettiBurst(count=10){
+    const colors=['#ff6f91','#ffd75a','#72c9ff','#9ee3ad','#9b8cff'];
+    for(let i=0;i<count;i++){
+      const c=document.createElement('i'); c.className='confetti'; c.style.left=(48+Math.random()*8)+'%'; c.style.top=(38+Math.random()*7)+'%';
+      c.style.background=colors[i%colors.length]; c.style.setProperty('--dx',(Math.random()*170-85)+'px'); c.style.setProperty('--dy',(-55-Math.random()*105)+'px');
+      game.appendChild(c); setTimeout(()=>c.remove(),800);
+    }
+  }
+  function shakeSheet(){ const target=activeSheet();target.classList.remove('shake'); void target.offsetWidth; target.classList.add('shake'); setTimeout(()=>target.classList.remove('shake'),300); }
+  function addPenalty(seconds){ state.elapsed=Math.min(60,state.elapsed+seconds); state.time=Math.max(0,60-state.elapsed); }
+  function mistake(message,penalty=1.2,type='other'){
+    state.mistakes++;state.combo=0;
+    if(type==='duplicate')state.duplicateMistakes++;
+    if(type==='missed')state.missedMistakes++;
+    if(state.timerStarted&&state.time<=10)state.lastTenMistakes++;
+    if(state.timerStarted)addPenalty(penalty);
+    shakeSheet();floatText(message,false);errorSound();vibrate([36,24,36]);
+    crowdReaction('mistake-react',680);
+    leftSpeech.textContent='啊！出錯了！';rightSpeech.textContent='先穩住節奏！';updateHUD();
+  }
+
+  function doStamp(){
+    if(state.page===0){
+      leftSpeech.textContent='卷皮不用編頁！';rightSpeech.textContent='準備好就按翻頁開始';
+      floatText('卷皮免編',true);vibrate(5);
+      if(stampTool.animate)stampTool.animate([{transform:'rotate(-7deg)'},{transform:'rotate(-13deg) translateY(-3px)'},{transform:'rotate(-7deg)'}],{duration:170,easing:'ease-out'});
+      return;
+    }
+    if(currentStamped()){mistake('重複蓋章！',1.2,'duplicate');return;}
+    const stampedPage=state.page;
+    const stampedSide=isSpreadLayout()?state.activeSide:null;
+    const target=activeSheet();
+    setCurrentStamped(true);
+    state.score++;if(isBlankBackPage(stampedPage))state.blankStamped++;state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);
+    const number=$('.page-number',target);
+    const stampRot=(Math.random()*1.6-.8).toFixed(2)+'deg';
+    const stampOpacity=(.84+Math.random()*.14).toFixed(2);
+    if(number){
+      number.style.setProperty('--stamp-rot',stampRot);number.style.setProperty('--stamp-opacity',stampOpacity);number.classList.add('visible');
+      if(number.animate)number.animate([{transform:`translateX(-50%) rotate(${stampRot}) scale(.78)`,opacity:.35},{transform:`translateX(-50%) rotate(${stampRot}) scale(1.12)`,opacity:Number(stampOpacity),offset:.58},{transform:`translateX(-50%) rotate(${stampRot}) scale(1)`,opacity:Number(stampOpacity)}],{duration:115,easing:'cubic-bezier(.2,.8,.35,1)'});
+    }
+    if(stampTool.animate){
+      stampTool.animate([{transform:'translate(-8px,18px) rotate(-7deg) scale(.94)'},{transform:'translate(-17px,36px) rotate(-7deg) scale(.91)',offset:.48},{transform:'translate(0,0) rotate(-7deg) scale(1)'}],{duration:140,easing:'cubic-bezier(.18,.72,.25,1)'});
+    }else{stampTool.classList.remove('hit');stampTool.classList.add('hit');setTimeout(()=>stampTool.classList.remove('hit'),150);}
+    stampSound();vibrate(state.combo>0&&state.combo%10===0?[22,18,30]:12);
+
+    let nextWheelNumber=stampedPage+1;
+    if(isSpreadLayout()&&stampedSide==='left'){
+      state.activeSide='right';state.page=state.spreadStart+1;nextWheelNumber=state.page;updateSpreadTargets(false);
+    }else if(isSpreadLayout()){
+      updateSpreadTargets(false);
+      nextWheelNumber=state.spreadStart===1?2:state.spreadStart+2;
+    }
+    stampWheel.classList.remove('roll');void stampWheel.offsetWidth;stampWheel.classList.add('roll');
+    setTimeout(()=>{stampWheel.textContent=String(nextWheelNumber).padStart(3,'0');stampWheel.classList.remove('roll');},75);
+    setTimeout(()=>{floatText(state.combo>0&&state.combo%10===0?`${state.combo} 連擊！`:'啪！');cheer();crowdReaction('beat-hit',190);},0);
+
+    if(state.combo%10===0){confettiBurst(16);goodSound();leftSpeech.textContent=`${state.combo} 連擊！`;rightSpeech.textContent='辦公室祭典！';}
+    else if(isSpreadLayout()&&stampedSide==='left'){leftSpeech.textContent='左頁完成！';rightSpeech.textContent='接著蓋右頁！';}
+    else if(isSpreadLayout()){leftSpeech.textContent='左右兩頁完成！';rightSpeech.textContent='現在翻頁！';}
+    else if(isBlankBackPage(stampedPage)){leftSpeech.textContent='空白也要蓋！';rightSpeech.textContent='這才是完整編頁！';}
+    else{leftSpeech.textContent='頁碼很漂亮！';rightSpeech.textContent='好，下一面！';}
+    updateNormalControlLabels();updateHUD();
+  }
+
+  function stripIds(node){ if(node.removeAttribute) node.removeAttribute('id'); node.querySelectorAll?.('[id]').forEach(n=>n.removeAttribute('id')); }
+  function enqueueAction(action){
+    if(state.activeEvent)return;
+    if(state.inputQueue.length>=2){vibrate(4);return;}
+    state.inputQueue.push(action);
+  }
+  function drainInputQueue(){
+    if(state.activeEvent||state.turning||state.draining||!state.inputQueue.length||!state.running||state.paused)return;
+    state.draining=true;
+    setTimeout(()=>{
+      state.draining=false;
+      const next=state.inputQueue.shift();
+      if(next)handleAction(next,true);
+    },0);
+  }
+  function finishTurn(copy){
+    if(copy&&copy.isConnected)copy.remove();
+    state.turning=false;drainInputQueue();
+  }
+  function turnSingleTo(nextPage){
+    if(state.turning){enqueueAction('flip');return;}
+    state.turning=true;
+    const copy=sheet.cloneNode(true);stripIds(copy);copy.classList.add('turning-copy');sheetStack.appendChild(copy);
+    state.page=nextPage;state.stamped=false;renderSheet();flipSound();
+    if(copy.animate){
+      const anim=copy.animate([{transform:'translate3d(0,0,0) rotateY(0deg) rotateZ(0deg)',opacity:1},{transform:'translate3d(-12%,0,0) rotateY(-94deg) rotateZ(-1deg)',opacity:.98,offset:.42},{transform:'translate3d(-82%,0,0) rotateY(-178deg) rotateZ(-4deg)',opacity:0}],{duration:320,easing:'cubic-bezier(.30,.02,.12,1)',fill:'forwards'});
+      anim.onfinish=()=>finishTurn(copy);anim.oncancel=()=>finishTurn(copy);
+    }else{copy.classList.add('turn-left');setTimeout(()=>finishTurn(copy),325);}
+  }
+  function turnSpreadTo(nextStart){
+    if(state.turning){enqueueAction('flip');return;}
+    state.turning=true;
+    const opening=state.page===0;
+    const firstSolo=state.spreadStart===1;
+    const source=opening?sheet:rightSheet;
+    const copy=source.cloneNode(true);stripIds(copy);copy.classList.remove('hidden','active-target','completed-page');copy.classList.add('turning-copy','spread-turning');
+    if(opening)copy.classList.add('opening-cover-turn');
+    if(firstSolo)copy.classList.add('first-solo-turn');
+    sheetStack.appendChild(copy);
+    state.spreadStart=nextStart;state.leftStamped=false;state.rightStamped=false;state.activeSide=nextStart===1?'right':'left';state.page=nextStart===1?1:nextStart;
+    if(opening)renderSpread(false);else renderSpread(true);
+    if(!opening)setTimeout(()=>renderSpread(false),145);
+    flipSound();
+    const frames=[{transform:'translate3d(0,0,0) rotateY(0deg)',opacity:1},{transform:'translate3d(-1%,0,0) rotateY(-94deg)',opacity:.99,offset:.48},{transform:'translate3d(-100%,0,0) rotateY(-178deg)',opacity:.1}];
+    if(copy.animate){
+      const anim=copy.animate(frames,{duration:350,easing:'cubic-bezier(.30,.02,.12,1)',fill:'forwards'});anim.onfinish=()=>finishTurn(copy);anim.oncancel=()=>finishTurn(copy);
+    }else{setTimeout(()=>finishTurn(copy),355);}
+  }
+  function registerSpreadMisses(){
+    const pages=spreadPages();
+    const missing=[];
+    if(pages.left&&!state.leftStamped)missing.push('左頁');
+    if(!state.rightStamped)missing.push(pages.left?'右頁':'第 1 頁');
+    if(!missing.length)return 0;
+    const count=missing.length;state.mistakes+=count;state.missedMistakes+=count;state.combo=0;
+    if(state.timerStarted&&state.time<=10)state.lastTenMistakes+=count;
+    if(state.timerStarted)addPenalty(1.45*count);
+    shakeSheet();floatText(count===2?'左右都漏編！':`${missing[0]}漏編！`,false);errorSound();vibrate([36,24,36]);crowdReaction('mistake-react',680);
+    leftSpeech.textContent='啊！有頁面漏編！';rightSpeech.textContent='下一攤要看清楚！';updateHUD();return count;
+  }
+  function doFlip(){
+    crowdReaction('flip-hit',310);vibrate(7);
+    if(state.page===0){
+      state.timerStarted=true;state.lastTs=performance.now();state.lastActionAt=0;vibrate([10,18,10]);startBgm();
+      if(isSpreadLayout())turnSpreadTo(1);else turnSingleTo(1);
+      leftSpeech.textContent='計時開始！';rightSpeech.textContent=isSpreadLayout()?'先蓋右側第 1 頁':'第 1 張正面';updateHUD();return;
+    }
+    if(isSpreadLayout()){
+      registerSpreadMisses();
+      const nextStart=state.spreadStart===1?2:state.spreadStart+2;
+      turnSpreadTo(nextStart);
+      leftSpeech.textContent='翻到下一攤！';rightSpeech.textContent='先蓋左頁，再蓋右頁！';return;
+    }
+    const nextPage=state.page+1;
+    if(!state.stamped){mistake(isBlankBackPage(state.page)?'空白面也漏編了！':'漏編一頁！',1.5,'missed');turnSingleTo(nextPage);}else turnSingleTo(nextPage);
+    const nextInfo=pageInfo(nextPage);
+    if(nextInfo.blankBack){leftSpeech.textContent='下一面是空白！';rightSpeech.textContent='空白也要蓋章！';}
+    else if(nextInfo.isBack){leftSpeech.textContent='翻到同張背面！';rightSpeech.textContent='背面也要編頁！';}
+    else{leftSpeech.textContent='下一張正面！';rightSpeech.textContent=['不要漏頁！','穩住節奏！','好，下一面！'][Math.floor(Math.random()*3)];}
+  }
+
+  function buildEventPlan(){
+    const count=Math.random()<.5?4:5;
+    const ranges=count===4
+      ? [[10,12],[24,27],[38,41],[51,54]]
+      : [[9,11],[20,22],[31,34],[42,45],[52,55]];
+    state.eventPlan=ranges.map(([a,b])=>a+Math.random()*(b-a));
+    state.eventPlanIndex=0;
+
+    // 刺激附件與民眾電話各占一個不同時段。
+    state.stimulusSlot=Math.random()<.5?0:1;
+    const phoneChoices=[1,2,3].filter(i=>i<count&&i!==state.stimulusSlot);
+    state.phoneSlot=phoneChoices[Math.floor(Math.random()*phoneChoices.length)];
+    state.nextEventAt=state.eventPlan[0]??Infinity;
+  }
+
+  function chooseEvent(){
+    const currentSlot=state.eventPlanIndex;
+    const phoneDone=state.completedEvents.includes('phone');
+    const stimulusDone=state.seenStimuli.length>0;
+    let selected;
+
+    // 固定時段保證：一個刺激附件、一通民眾電話。
+    if(!stimulusDone&&currentSlot===state.stimulusSlot){
+      const stimulusEvents=events.filter(e=>e.kind==='stimulus');
+      selected={...stimulusEvents[Math.floor(Math.random()*stimulusEvents.length)]};
+    }else if(!phoneDone&&currentSlot===state.phoneSlot){
+      selected={...events.find(e=>e.id==='phone')};
+    }else{
+      let pool=events.filter(e=>!state.recentEvents.includes(e.id));
+      // 刺激附件每局只出現一種；電話若已完成也避免重複。
+      pool=pool.filter(e=>e.kind!=='stimulus');
+      if(phoneDone)pool=pool.filter(e=>e.id!=='phone');
+      if(!pool.length)pool=events.filter(e=>e.kind!=='stimulus'&&(!phoneDone||e.id!=='phone'));
+      selected={...pool[Math.floor(Math.random()*pool.length)]};
+    }
+
+    state.recentEvents.push(selected.id);
+    if(state.recentEvents.length>2)state.recentEvents.shift();
+    return selected;
+  }
+  function sequenceSymbol(action){return action==='flip'?'翻':'章'}
+  function clearInputQueue(){
+    state.inputQueue.length=0;
+    state.draining=false;
+  }
+  function clearEventTimers(){
+    if(state.eventWarningTimer)clearTimeout(state.eventWarningTimer);
+    if(state.eventCooldownTimer)clearTimeout(state.eventCooldownTimer);
+    if(state.eventAutoTimer)clearTimeout(state.eventAutoTimer);
+    state.eventWarningTimer=0;
+    state.eventCooldownTimer=0;
+    state.eventAutoTimer=0;
+  }
+  function restoreControlLabels(){
+    flipBtn.innerHTML=normalFlipHTML();
+    stampBtn.innerHTML=normalStampHTML();
+    flipBtn.classList.remove('event-locked','event-required');
+    stampBtn.classList.remove('event-locked','event-required');
+  }
+  function currentExpectedAction(ev=state.activeEvent){
+    if(!ev||state.eventPhase!=='active')return null;
+    if(ev.mode==='hold')return ev.action;
+    if(ev.mode==='holdThen')return state.eventHoldDone?ev.after:ev.action;
+    if(ev.mode==='sequence')return ev.sequence[state.eventStep]||null;
+    return null;
+  }
+  function updateEventControls(){
+    const ev=state.activeEvent;
+    flipBtn.classList.remove('event-locked','event-required');
+    stampBtn.classList.remove('event-locked','event-required');
+    if(!ev){restoreControlLabels();return;}
+    if(state.eventPhase!=='active'){
+      flipBtn.innerHTML='⏳ 先看事件<small>暫停輸入</small>';
+      stampBtn.innerHTML='⏳ 先看事件<small>暫停輸入</small>';
+      flipBtn.classList.add('event-locked');
+      stampBtn.classList.add('event-locked');
+      return;
+    }
+
+    if(ev.flipLabel)flipBtn.innerHTML=`${ev.flipLabel}<small>A／←</small>`;
+    else flipBtn.innerHTML=normalFlipHTML();
+    if(ev.stampLabel)stampBtn.innerHTML=`${ev.stampLabel}<small>D／→／空白鍵</small>`;
+    else stampBtn.innerHTML=normalStampHTML();
+
+    const expected=currentExpectedAction(ev);
+    if(ev.mode==='rest'){
+      flipBtn.innerHTML='🖐️ 放鬆手腕<small>休息中</small>';
+      stampBtn.innerHTML='🖐️ 放鬆手腕<small>休息中</small>';
+      flipBtn.classList.add('event-locked');
+      stampBtn.classList.add('event-locked');
+    }else if(ev.mode==='hold'){
+      const target=expected==='flip'?flipBtn:stampBtn;
+      const other=expected==='flip'?stampBtn:flipBtn;
+      target.innerHTML=`✋ 按住處理<small>${expected==='flip'?'A／←':'D／→／空白鍵'}</small>`;
+      other.innerHTML='🚫 暫不使用<small>先完成長按</small>';
+      target.classList.add('event-required');
+      other.classList.add('event-locked');
+    }else if(ev.mode==='holdThen'){
+      if(!state.eventHoldDone){
+        flipBtn.innerHTML='✋ 按住分開<small>A／←</small>';
+        stampBtn.innerHTML='🚫 暫不使用<small>先把紙分開</small>';
+        flipBtn.classList.add('event-required');
+        stampBtn.classList.add('event-locked');
+      }else{
+        flipBtn.innerHTML='✅ 已經分開<small>下一步請壓平</small>';
+        stampBtn.innerHTML='📎 按一下壓平<small>D／→／空白鍵</small>';
+        flipBtn.classList.add('event-locked');
+        stampBtn.classList.add('event-required');
+      }
+    }else if(expected){
+      (expected==='flip'?flipBtn:stampBtn).classList.add('event-required');
+    }
+  }
+  function renderEventSequence(ev){
+    eventSequence.innerHTML='';
+    const sequence=ev.mode==='holdThen'?[ev.action,ev.after]:ev.sequence;
+    (sequence||[]).forEach((a,i)=>{
+      const d=document.createElement('div');
+      d.className='seq-dot'+(i===0?' current':'');
+      d.textContent=sequenceSymbol(a);
+      eventSequence.appendChild(d);
+    });
+  }
+  function updateSequenceUI(){
+    [...eventSequence.children].forEach((d,i)=>{
+      d.classList.toggle('done',i<state.eventStep);
+      d.classList.toggle('current',i===state.eventStep);
+    });
+  }
+  function prepareEventUI(ev){
+    eventIcon.textContent=ev.icon;
+    eventTitle.textContent=ev.title;
+    eventText.textContent=ev.text;
+    eventBar.style.width='0%';
+    const usesSequence=ev.mode==='sequence'||ev.mode==='holdThen';
+    eventProgress.classList.toggle('hidden',usesSequence||ev.mode==='hold');
+    eventSequence.classList.toggle('hidden',!usesSequence);
+    holdMeter.classList.toggle('hidden',ev.mode!=='hold'&&ev.mode!=='holdThen');
+    holdMeter.textContent='等待';
+    holdMeter.style.background='conic-gradient(var(--green) 0deg,#eee 0deg)';
+    if(usesSequence)renderEventSequence(ev);
+  }
+  function activateEvent(){
+    const ev=state.activeEvent;
+    if(!state.running||!ev||state.eventPhase!=='warning')return;
+    state.eventWarningTimer=0;
+    state.eventPhase='active';
+    state.eventStartedAt=state.elapsed;
+    eventCard.classList.remove('warning');
+    eventStatus.textContent=ev.mode==='rest'?'休息一下，先不要操作……':'開始處理！依照提示操作';
+    if(ev.mode==='hold'||ev.mode==='holdThen')holdMeter.textContent='按住';
+    updateEventControls();
+    vibrate(12);
+    tone(610,.06,'square',.025);
+    if(ev.mode==='rest'){
+      state.eventAutoTimer=setTimeout(()=>{
+        state.eventAutoTimer=0;
+        if(state.activeEvent===ev&&state.eventPhase==='active')finishEvent();
+      },ev.duration||1500);
+    }
+  }
+  function startEvent(){
+    if(!state.running||state.mode!=='normal'||state.activeEvent||state.turning||state.page===0)return;
+    const ev=chooseEvent();
+    state.eventPlanIndex++;
+    if(ev.kind==='stimulus'&&!state.seenStimuli.includes(ev.id))state.seenStimuli.push(ev.id);
+    clearInputQueue();
+    cancelHold();
+    clearEventTimers();
+    state.activeEvent=ev;
+    state.eventPhase='warning';
+    state.eventStep=0;
+    state.eventHoldDone=false;
+    state.events++;
+    prepareEventUI(ev);
+    if(ev.sheetClass)activeSheet().classList.add(ev.sheetClass);
+    eventCard.classList.remove('cooldown');
+    eventCard.classList.add('show','warning');
+    danceLine.classList.add('event-react');
+    eventStatus.textContent='先看清楚事件…… 0.7 秒後開始';
+    updateEventControls();
+    alertSound();
+    vibrate([18,28,18]);
+    leftSpeech.textContent='突發狀況！先別急著按！';
+    rightSpeech.textContent='看清楚再處理！';
+    state.eventWarningTimer=setTimeout(activateEvent,720);
+  }
+  function scheduleNextEvent(){
+    if(state.mode!=='normal'){state.nextEventAt=Infinity;return;}
+    state.nextEventAt=state.eventPlan[state.eventPlanIndex]??Infinity;
+  }
+  function finalizeEvent(){
+    const ev=state.activeEvent;
+    if(!ev)return;
+    eventCard.classList.remove('show','warning','cooldown');
+    clearSheetEventClasses();
+    danceLine.classList.remove('event-react');
+    state.activeEvent=null;
+    state.eventPhase=null;
+    state.eventStep=0;
+    state.eventHoldDone=false;
+    state.eventCooldownTimer=0;
+    clearInputQueue();
+    restoreControlLabels();
+    scheduleNextEvent();
+    state.lastActionAt=state.elapsed;
+    leftSpeech.textContent='危機解除！';
+    rightSpeech.textContent='繼續替這一面編頁！';
+  }
+  function finishEvent(){
+    const ev=state.activeEvent;
+    if(!ev||state.eventPhase!=='active')return;
+    state.eventTime+=Math.max(0,state.elapsed-state.eventStartedAt);
+    if(!state.completedEvents.includes(ev.id))state.completedEvents.push(ev.id);
+    clearInputQueue();
+    cancelHold();
+    state.eventPhase='cooldown';
+    eventCard.classList.remove('warning');
+    eventCard.classList.add('cooldown');
+    eventStatus.textContent='處理完成，準備繼續……';
+    eventProgress.classList.add('hidden');
+    eventSequence.classList.add('hidden');
+    holdMeter.classList.add('hidden');
+    clearSheetEventClasses();
+    updateEventControls();
+    floatText('處理完成！');
+    goodSound();
+    vibrate([12,18,24]);
+    cheer();
+    crowdReaction('event-cheer',590);
+    leftSpeech.textContent='處理完成！';
+    rightSpeech.textContent='稍等一下再繼續！';
+    state.eventCooldownTimer=setTimeout(finalizeEvent,240);
+  }
+  function eventInput(action){
+    const ev=state.activeEvent;
+    if(!ev||state.eventPhase!=='active')return;
+    if(ev.mode==='hold')return;
+    if(ev.mode==='holdThen'){
+      if(!state.eventHoldDone||action!==ev.after){errorSound();vibrate(8);return;}
+      state.eventStep=2;
+      updateSequenceUI();
+      finishEvent();
+      return;
+    }
+    if(ev.mode==='sequence'){
+      const expected=ev.sequence[state.eventStep];
+      if(action===expected){
+        state.eventStep++;
+        tone(520+state.eventStep*75,.045,'square',.025);
+        updateSequenceUI();
+        updateEventControls();
+        if(state.eventStep>=ev.sequence.length)finishEvent();
+      }else{
+        state.eventStep=0;
+        updateSequenceUI();
+        updateEventControls();
+        eventStatus.textContent='順序不對，請從第一步重新開始';
+        errorSound();
+        vibrate([10,24,10]);
+        setTimeout(()=>{if(state.activeEvent===ev&&state.eventPhase==='active')eventStatus.textContent='依照提示操作';},520);
+      }
+    }
+  }
+  function beginHold(action){
+    const ev=state.activeEvent;
+    if(!state.running||!ev||state.eventPhase!=='active'||state.holdStart)return;
+    const isHold=ev.mode==='hold'&&ev.action===action;
+    const isHoldThen=ev.mode==='holdThen'&&!state.eventHoldDone&&ev.action===action;
+    if(!isHold&&!isHoldThen)return;
+    state.holdStart=performance.now();
+    const tick=now=>{
+      if(!state.holdStart)return;
+      const p=Math.min(1,(now-state.holdStart)/ev.duration);
+      holdMeter.style.background=`conic-gradient(var(--green) ${p*360}deg,#eee ${p*360}deg)`;
+      holdMeter.textContent=Math.round(p*100)+'%';
+      if(p>=1){
+        state.holdStart=0;
+        holdMeter.style.background='conic-gradient(var(--green) 360deg,#eee 360deg)';
+        holdMeter.textContent='完成';
+        if(ev.mode==='holdThen'){
+          state.eventHoldDone=true;
+          state.eventStep=1;
+          holdMeter.classList.add('hidden');
+          eventStatus.textContent='紙已分開，再按一次「蓋章」壓平';
+          updateSequenceUI();
+          updateEventControls();
+          tone(720,.07,'square',.025);
+          vibrate(16);
+        }else{
+          finishEvent();
+        }
+        return;
+      }
+      state.holdRAF=requestAnimationFrame(tick);
+    };
+    state.holdRAF=requestAnimationFrame(tick);
+  }
+  function cancelHold(){
+    if(!state.holdStart)return;
+    state.holdStart=0;
+    cancelAnimationFrame(state.holdRAF);
+    const ev=state.activeEvent;
+    if(ev&&state.eventPhase==='active'&&!state.eventHoldDone){
+      holdMeter.style.background='conic-gradient(var(--green) 0deg,#eee 0deg)';
+      holdMeter.textContent='按住';
+    }
+  }
+  function wantsHold(action){
+    const ev=state.activeEvent;
+    if(!ev||state.eventPhase!=='active')return false;
+    return (ev.mode==='hold'&&ev.action===action)||(ev.mode==='holdThen'&&!state.eventHoldDone&&ev.action===action);
+  }
+  function handleAction(action,fromQueue=false){
+    if(!state.running||state.paused)return;
+    const btn=action==='flip'?flipBtn:stampBtn;
+    if(!fromQueue)pressVisual(btn);
+    if(state.activeEvent){
+      if(state.eventPhase!=='active'){vibrate(4);return;}
+      if(wantsHold(action))return;
+      if(state.timerStarted)state.lastActionAt=state.elapsed;
+      eventInput(action);
+      return;
+    }
+    if(state.turning){enqueueAction(action);return;}
+    if(state.timerStarted)state.lastActionAt=state.elapsed;
+    if(action==='stamp'&&state.timerStarted)state.lastStampAt=state.elapsed;
+    action==='flip'?doFlip():doStamp();
+    if(!state.turning)drainInputQueue();
+  }
+
+  function setMode(mode){
+    state.mode='normal';
+    state.best=readBest(state.mode,state.layout);bestText.textContent=state.best;
+    modeButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.mode===state.mode));
+    updateHUD();
+  }
+  function setLayout(layout){
+    state.layout=layout==='spread'?'spread':'single';
+    state.best=readBest(state.mode,state.layout);bestText.textContent=state.best;
+    layoutButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.layout===state.layout));
+    game.classList.toggle('spread-layout',isSpreadLayout());
+    if(!state.running){state.page=0;state.spreadStart=0;state.activeSide='right';state.leftStamped=false;state.rightStamped=false;state.stamped=false;renderSheet();}
+    updateHUD();
+  }
+
+  function achievementsForRun(){
+    const badges=[];
+    if(state.score>=10&&state.missedMistakes===0)badges.push('✅ 正反面無遺漏');
+    if(state.blankStamped>=5)badges.push('◻️ 空白面守門員');
+    if(state.completedEvents.includes('photo-blood')||state.completedEvents.includes('photo-adult'))badges.push('🙈 刺激附件撐過');
+    if(state.completedEvents.includes('phone'))badges.push('☎️ 電話應對專員');
+    if(state.completedEvents.includes('gear'))badges.push('⚙️ 齒輪校正技師');
+    if(state.completedEvents.includes('fatigue'))badges.push('🖐️ 手腕保健達人');
+    if(state.maxCombo>=30)badges.push('🔥 三十連擊');
+    if(state.score>=10&&state.duplicateMistakes===0)badges.push('🔖 零重複蓋章');
+    if(state.score>=10&&state.lastTenMistakes===0)badges.push('⏱️ 最後十秒零失誤');
+    if(isSpreadLayout()&&state.score>=10)badges.push('📖 左右開弓');
+    return badges;
+  }
+  function renderAchievements(){
+    const badges=achievementsForRun();
+    achievementList.innerHTML=badges.length?badges.map(x=>`<span class="achievement-badge">${x}</span>`).join(''):'<span class="achievement-badge empty">本局尚未取得徽章</span>';
+  }
+
+  function rankFor(score,mistakes,blankStamped,maxCombo){
+    if(score>=95&&mistakes===0)return '無瑕編卷之神';
+    if(score>=70&&mistakes===0)return '零失誤編頁職人';
+    if(score>=115)return '傳說中的編卷機器';
+    if(score>=105)return '連續頁碼章之神';
+    if(score>=95)return '頁碼高速列車';
+    if(score>=85)return '人卷合一';
+    if(score>=75)return '正反面全制霸';
+    if(score>=65)return blankStamped>=10?'空白面也不放過':'連續頁碼章之鬼';
+    if(score>=55)return '編卷快手';
+    if(score>=45)return '熟練書記官';
+    if(score>=35)return '正反面巡守員';
+    if(score>=25)return '穩健的新人書記官';
+    if(score>=15)return '頁碼章見習生';
+    if(score>=7)return '卷宗整理新手';
+    return '卷皮觀察員';
+  }
+  function endGame(){
+    if(!state.running)return;state.running=false;stopBgm();cancelHold();clearEventTimers();clearInputQueue();restoreControlLabels();state.activeEvent=null;state.eventPhase=null;eventCard.classList.remove('show','warning','cooldown');clearSheetEventClasses();
+    const isRecord=state.score>state.best;if(isRecord){state.best=state.score;saveBest(state.mode,state.layout,state.best);}
+    const modeName=isSpreadLayout()?'攤開模式':'一般模式';
+    bestText.textContent=state.best;modeSummary.textContent=modeName;
+    $('#finalScore').textContent=state.score;$('#finalSheets').textContent=(state.score/2).toFixed(state.score%2?1:0);$('#finalBlank').textContent=state.blankStamped;$('#finalCombo').textContent=state.maxCombo;$('#finalMistakes').textContent=state.mistakes;$('#finalEvents').textContent=state.events;$('#rankText').textContent=rankFor(state.score,state.mistakes,state.blankStamped,state.maxCombo);
+    $('#recordText').textContent=isRecord?`${modeName}新紀錄！正確編頁 ${state.score} 頁`:`${modeName}｜正確編頁 ${state.score} 頁｜該模式最高 ${state.best} 頁`;
+    renderAchievements();
+    $('#endComment').textContent=state.mistakes===0?'左右、正反面與空白面全部零失誤，這本卷可以直接送卷。':state.score>=65?'速度驚人，但下班前還是要再核對一次正反面頁碼。':'正反面都有顧到，卷宗今天也平安無事。';
+    endOverlay.classList.remove('hidden');updateHUD();vibrate([22,28,45]);tone(520,.13,'triangle',.04);tone(660,.14,'triangle',.04,.12);tone(820,.18,'triangle',.035,.25);
+  }
+  function gameLoop(ts){
+    if(!state.running)return;
+    if(!state.lastTs)state.lastTs=ts;
+    const dt=Math.min(.06,(ts-state.lastTs)/1000);
+    state.lastTs=ts;
+
+    const eventPausesClock=Boolean(state.activeEvent&&(state.eventPhase==='warning'||state.eventPhase==='cooldown'));
+    if(!state.paused&&state.timerStarted&&!eventPausesClock){
+      state.elapsed+=dt;
+      state.time=Math.max(0,60-state.elapsed);
+      const tick=Math.ceil(state.time);
+      if(state.time<=10&&tick!==state.lastTick){
+        state.lastTick=tick;
+        tone(tick<=3?760:520,.045,'square',.025);
+      }
+      if(state.mode==='normal'&&!state.activeEvent&&!state.turning&&state.elapsed>=state.nextEventAt&&state.time>2.2)startEvent();
+      updateHUD();
+      if(state.time<=0){endGame();return;}
+    }else{
+      // 卷皮、事件警示與事件收尾階段都暫停倒數。
+      updateHUD();
+    }
+    requestAnimationFrame(gameLoop);
+  }
+  function resetGame(){
+    stopBgm();
+    clearEventTimers();
+    Object.assign(state,{running:true,paused:false,timerStarted:false,elapsed:0,time:60,lastTs:0,page:0,stamped:false,turning:false,spreadStart:0,activeSide:'right',leftStamped:false,rightStamped:false,score:0,blankStamped:0,combo:0,maxCombo:0,mistakes:0,duplicateMistakes:0,missedMistakes:0,lastTenMistakes:0,events:0,eventTime:0,activeEvent:null,eventPhase:null,nextEventAt:Infinity,eventStartedAt:0,eventWarningTimer:0,eventCooldownTimer:0,eventHoldDone:false,eventStep:0,holdStart:0,eventAutoTimer:0,suppressStampClick:false,lastTick:11,bgmTimer:0,bgmStep:0,bgmRunning:false,recentEvents:[],seenStimuli:[],completedEvents:[],eventPlan:[],eventPlanIndex:0,stimulusSlot:0,phoneSlot:1,inputQueue:[],draining:false,lastActionAt:-99,lastStampAt:-99,best:readBest(state.mode,state.layout)});
+    buildEventPlan();
+    clearInputQueue();cancelHold();restoreControlLabels();
+    sheetStack.querySelectorAll('.turning-copy').forEach(n=>n.remove());eventCard.classList.remove('show','warning','cooldown');clearSheetEventClasses();game.classList.remove('party','rush');bookZone.classList.remove('target-left','target-right');
+    danceLine.className='dance-line move-sway';danceLine.dataset.count='0';danceLine.dataset.mode='';
+    dancers.forEach(d=>d.classList.remove('visible','enter'));
+    achievementList.innerHTML='<span class="achievement-badge empty">尚未結算</span>';renderSheet();updateCrowd(true);updateHUD();startOverlay.classList.add('hidden');endOverlay.classList.add('hidden');leftSpeech.textContent='翻開卷皮才開始計時！';rightSpeech.textContent=isSpreadLayout()?'攤開後先右頁，再左右各蓋一次':'先不用急，準備好再翻！';tone(420,.08,'triangle',.03);tone(630,.1,'triangle',.03,.08);requestAnimationFrame(gameLoop);
+  }
+
+  let flipPointerUsed=false;
+  let stampPointerUsed=false;
+
+  flipBtn.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    flipPointerUsed=true;
+    e.preventDefault();
+    if(wantsHold('flip'))beginHold('flip');
+    else handleAction('flip');
+  });
+  flipBtn.addEventListener('click',()=>{
+    if(flipPointerUsed){flipPointerUsed=false;return;}
+    if(wantsHold('flip'))return;
+    handleAction('flip');
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>flipBtn.addEventListener(t,()=>{
+    cancelHold();
+    setTimeout(()=>{flipPointerUsed=false;},0);
+  }));
+
+  stampBtn.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    stampPointerUsed=true;
+    e.preventDefault();
+    if(wantsHold('stamp'))beginHold('stamp');
+    else if(!state.suppressStampClick)handleAction('stamp');
+  });
+  stampBtn.addEventListener('click',()=>{
+    if(stampPointerUsed){stampPointerUsed=false;return;}
+    if(state.suppressStampClick||wantsHold('stamp'))return;
+    handleAction('stamp');
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>stampBtn.addEventListener(t,()=>{
+    cancelHold();
+    setTimeout(()=>{stampPointerUsed=false;},0);
+  }));
+  document.addEventListener('keydown',e=>{
+    if(['ArrowLeft','a','A'].includes(e.key)){
+      e.preventDefault();
+      if(!e.repeat){if(wantsHold('flip'))beginHold('flip');else handleAction('flip');}
+    }
+    if(['ArrowRight','d','D',' '].includes(e.key)){
+      e.preventDefault();
+      if(!e.repeat){if(wantsHold('stamp'))beginHold('stamp');else handleAction('stamp');}
+    }
+  });
+  document.addEventListener('keyup',e=>{
+    if(['ArrowLeft','a','A','ArrowRight','d','D',' '].includes(e.key))cancelHold();
+  });
+  document.addEventListener('visibilitychange',()=>{if(!state.running)return;state.paused=document.hidden;state.lastTs=0;});
+  $('#startBtn').addEventListener('click',resetGame);$('#restartBtn').addEventListener('click',resetGame);
+  modeButtons.forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
+  layoutButtons.forEach(btn=>btn.addEventListener('click',()=>setLayout(btn.dataset.layout)));
+  soundBtn.addEventListener('click',e=>{
+    state.sound=!state.sound;
+    saveToggle('clerkPageFestivalSound',state.sound);
+    e.currentTarget.textContent=state.sound?'🔊':'🔇';
+    e.currentTarget.classList.toggle('off',!state.sound);
+    e.currentTarget.setAttribute('aria-pressed',String(state.sound));
+    if(state.sound){
+      tone(640,.08,'sine',.03);
+      if(state.running&&state.timerStarted)startBgm();
+    }else{
+      stopBgm();
+    }
+  });
+  hapticBtn.addEventListener('click',e=>{
+    state.haptics=!state.haptics;
+    saveToggle('clerkPageFestivalHaptics',state.haptics);
+    e.currentTarget.textContent=state.haptics?'📳':'📴';
+    e.currentTarget.classList.toggle('off',!state.haptics);
+    e.currentTarget.setAttribute('aria-pressed',String(state.haptics));
+    if(state.haptics)vibrate([12,22,12]);
+  });
+
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      stopBgm();
+    }else if(state.sound&&state.running&&state.timerStarted){
+      startBgm();
+    }
+  });
+
+  function syncViewportHeight(){
+    const viewportHeight=window.visualViewport?window.visualViewport.height:window.innerHeight;
+    document.documentElement.style.setProperty('--app-height',`${Math.round(viewportHeight)}px`);
+  }
+  function refreshAfterOrientation(){
+    syncViewportHeight();
+    requestAnimationFrame(()=>{renderSheet();updateHUD();});
+  }
+  syncViewportHeight();
+  window.addEventListener('resize',refreshAfterOrientation,{passive:true});
+  window.addEventListener('orientationchange',()=>{
+    setTimeout(refreshAfterOrientation,60);
+    setTimeout(refreshAfterOrientation,320);
+  },{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',refreshAfterOrientation,{passive:true});
+
+  setMode('normal');setLayout('single');renderSheet();updateHUD();
+})();
+</script>
+</body>
+</html>
